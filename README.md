@@ -116,3 +116,12 @@ cargo clippy --all-targets -- -D warnings
 cargo build --release
 python3 scripts/benchmark.py --output /tmp/othello-benchmark.json
 ```
+
+## HTTP API
+
+```sh
+cargo run --release --bin othello-api
+```
+
+ヘルスチェックは`GET /api/health`、最短探索は`POST /api/v1/solve`です。
+契約と設定は[api/README.md](api/README.md)を参照してください。

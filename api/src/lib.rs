@@ -2,6 +2,7 @@
 
 mod application;
 mod domain;
+pub mod http;
 mod infrastructure;
 
 pub use application::{SearchOutcome, SearchStats, shortest_sequence};
