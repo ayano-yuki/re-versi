@@ -1,138 +1,99 @@
-# オセロ盤面の最短再現手順
+# kifu. — オセロ盤面リプレイ
 
-Rust 1.88以降向けの実装です。4以上の偶数Nについて、通常の初期配置から指定したN×N盤面に到達する、最短の合法手順を探索します。JSON入力には`serde`と`serde_json`を使います。
-
-## ルールと手数
-
-- 黒から開始し、黒白が交互に着手します。
-- 初期配置は、中央の左上・右下が白、右上・左下が黒です。
-- 上下左右と斜めの8方向で、挟んだ相手の石をすべて反転します。
-- 自分に合法手がなく、相手に合法手がある場合だけパスします。双方が置けなくなったら終局します。
-- **着手もパスも1手**として最短化します。目標盤面に到達した時点で終了し、その時点の手番は問いません。
-
-目標にK個の石があれば、着手回数は必ずK−4回です。石が空きマスに戻ることはないためです。したがって、着手だけを手数とする場合は、到達するすべての手順が同じ長さです。この実装では、その中でパスを含めた総手数も最小にします。
-
-## 実行
-
-```sh
-cargo run --release -- < api/examples/one_move.json
-```
-
-入力はJSONオブジェクトです。`N`は盤面サイズ、`board`は各行を表す文字列の配列です。`n`は空き、`b`は黒、`w`は白です。`board`の行数と各行のマス数は、それぞれNと一致させてください。従来の盤面文字`.`・`B`・`W`も使用できます。
-
-```json
-{
-  "N": 4,
-  "board": [
-    "nbnn",
-    "nbbn",
-    "nbwn",
-    "nnnn"
-  ]
-}
-```
-
-8×8の入力例は[api/examples/target.json](api/examples/target.json)です。この例は中央の初期石があるマスを空きに指定しているため、通常ルールでは到達不可能と判定します。
-
-出力例（座標は1始まりの「行 列」）:
+目標のオセロ盤面から最短の合法手順を探し、VueのSPAで一手ずつ再生するアプリです。**1つのGitリポジトリ**の中で、Rust APIとVue SPAをフォルダーで分離しています。
 
 ```text
-最短手順: 1 手（着手 1 回、パス 0 回）
-1. 黒: 1 2
-到達盤面:
-.B..
-.BB.
-.BW.
-....
+api/                 Rustの探索ライブラリ・HTTP API・CLI・テスト
+spa/                 Vue 3 + TypeScript + Vite のSPA
+scripts/             APIとSPAの起動用スクリプト
+Cargo.toml           Rustワークスペース
+package.json         npmワークスペース
 ```
 
-終了コードは、成功が0、到達不可能が1、入力エラーが2、探索上限到達が3です。探索統計は標準エラーに出力します。
+## 起動
 
-## 探索アルゴリズム
-
-状態は「盤面と次の手番」です。目標がK石なら着手回数はK−4回に固定されるため、最短手順の探索をパス回数の最小化に置き換えます。
-
-```text
-着手の探索コスト = 0
-パスの探索コスト = 1
-総手数 = (K − 4) + 最小パス回数
-```
-
-8×8以下は**0-1 BFS**を使い、着手の候補は両端キューの先頭、パスは末尾へ追加します。10×10以上は、許可するパス数を0から増やす**反復深化探索**を使います。どちらもパス回数の少ない順に探索するため、成功した手順は総手数も最短です。
-
-4×4・6×6・8×8では、黒と白をそれぞれ`u64`で表し、合法手・反転をビット演算で計算します。盤面ごとの配列確保・コピーをなくし、候補も固定長バッファーに格納します。
-
-10×10以上では盤面をその場で更新・復元し、石に隣接する空きマスだけから合法手を探します。重複検査用の状態は目標の石があるマスだけを2ビットで記録し、キャッシュ量を制限します。探索は明示的なフレームを使い、手順が長くても関数の再帰を使いません。
-
-目標が空きのマスへの着手は枝刈りします。ビット演算版では、目標の配置上、将来も反転できない石の色が違う場合も枝刈りします。単なる色の不一致では枝刈りせず、候補の着手順だけを調整します。合法手とパスの判定には、枝刈り前の盤面全体の合法手を使います。
-
-100×100でも同じJSON形式を使います。実行できる100×100・12手の例:
+Rust 1.88以降、Node.js 24以降、npm、Cリンカーが必要です。
 
 ```sh
-cargo run --release -- < api/examples/hundred.json
+npm ci
+npm run dev
 ```
 
-一般の盤面では状態数が非常に大きくなります。任意の100×100盤面の最短解を短時間で得られる保証はありません。累計探索状態数の上限は既定で500,000です。大きい盤面では反復深化中の再訪もこの上限に含めます。「保存」統計は累計登録数で、現在メモリに保持している盤面数ではありません。詳しくは[LARGE_BOARDS.md](api/docs/LARGE_BOARDS.md)を参照してください。
+- SPA: <http://127.0.0.1:5173>
+- APIヘルスチェック: <http://127.0.0.1:8080/api/health>
+
+初回はRust APIのコンパイルに時間がかかります。APIの起動後、SPA左下の接続ボタンで接続状態を再確認できます。`Ctrl+C`で両方を停止します。
+
+個別に起動する場合:
 
 ```sh
-cargo run --release -- --max-states 2000000 < target.json
+npm run dev:api
+npm run dev:spa
 ```
 
-上限到達は「到達不可能」と区別して返します。最短性を確定できた手順だけを成功として返します。
+## SPAでできること
 
-## ライブラリとしての使用
+- 4〜100の偶数サイズの盤面を編集。黒・白・消しゴムでクリック／ドラッグ入力。
+- 矢印キーで編集位置を動かし、スペースまたはEnterで描画。
+- `N`と`board`を持つJSONの貼り付け、入力検証、JSON書き出し。
+- 8×8・6手、パスを含む4×4・11手、100×100・12手のサンプル。
+- 前後移動、先頭／末尾移動、自動再生、速度変更、スライダー移動。
+- 手順のクリック、着手位置の強調、石数・探索状態数・時間の表示。
+- 100×100向けの表示拡大と、長い手順リストの表示範囲の絞り込み。
 
-```rust
-use othello_sequence::{Board, SearchOutcome, shortest_sequence};
+盤面はCanvasで描画します。再生は着手・反転の差分を適用／取り消すため、全手順分の盤面コピーを保持しません。日本語フォントはSIL Open Font Licenseで同梱しています。
 
-let target = Board::from_json(r#"{
-    "N": 4,
-    "board": ["nbnn", "nbbn", "nbwn", "nnnn"]
-}"#)?;
-match shortest_sequence(&target, 500_000)? {
-    SearchOutcome::Found { actions, .. } => println!("{actions:?}"),
-    SearchOutcome::Unreachable { .. } => println!("到達不可能"),
-    SearchOutcome::LimitReached { .. } => println!("探索未完了"),
-}
-# Ok::<(), othello_sequence::InputError>(())
+## API
+
+```sh
+curl http://127.0.0.1:8080/api/v1/solve \
+  -H 'Content-Type: application/json' \
+  --data '{"N":4,"board":["nbnn","nbbn","nbwn","nnnn"],"max_states":100000}'
 ```
 
-ライブラリの座標は0始まりです。`GameState::legal_actions`で合法手を列挙し、`GameState::apply`で手順を再生できます。
+入力・応答の契約は[api/README.md](api/README.md)を参照してください。APIの座標は0始まりです。
+
+APIは同時に1探索を実行し、探索を別スレッドへ分離します。探索中もヘルスチェックに応答します。別の探索が実行中なら429を返します。
 
 ## 検証
 
 ```sh
-cargo test
-cargo clippy --all-targets -- -D warnings
+npm run test:api
+npm run check:api
+npm test
+npm run build
 ```
 
-責務分割と依存関係は[ARCHITECTURE.md](api/docs/ARCHITECTURE.md)を参照してください。各Rustファイルは150行以下を目安にしています。
-
-変更前後の計測では、8×8・18着手のケースが20.455 msから3.225 msになりました。条件と全結果は[BENCHMARKS.md](api/docs/BENCHMARKS.md)を参照してください。
-
-同じ盤面での速度測定（5回の中央値、プロセス起動と入出力を含む）:
+ブラウザーの連携テストは、APIとSPAを起動した状態で実行します。
 
 ```sh
-cargo build --release
-python3 scripts/benchmark.py --output /tmp/othello-benchmark.json
+npx playwright install chromium
+npm run test:e2e
 ```
 
-## HTTP API
+LinuxではPlaywrightが必要とするOSライブラリも必要です。テストには編集・再生・パス・100×100・入力エラー・探索上限・ネットワークエラー・モバイル表示を含みます。
 
-```sh
-cargo run --release --bin othello-api
-```
+`npm run build`は`spa/dist/`を出力します。Rust APIは静的ファイルを配信しません。静的ホスティングからAPIへ接続する場合は、`spa/.env.example`を参考に`VITE_API_BASE_URL`を設定してビルドします。
 
-ヘルスチェックは`GET /api/health`、最短探索は`POST /api/v1/solve`です。
-契約と設定は[api/README.md](api/README.md)を参照してください。
+## 環境変数
 
-## Vue SPA
+| 変数 | 既定値 | 用途 |
+| --- | --- | --- |
+| `OTHELLO_BIND` | `127.0.0.1:8080` | APIの待ち受け |
+| `OTHELLO_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | 許可するOriginのカンマ区切りリスト |
+| `VITE_API_BASE_URL` | `/api` | SPAから呼ぶAPIのベースURL |
+| `OTHELLO_BASE_URL` | `http://127.0.0.1:5173` | ブラウザーテストの対象 |
 
-APIを起動したまま、別ターミナルで実行します。
+開発時はViteが`/api`を8080番へ転送します。APIの環境変数は起動コマンドに渡してください。SPAの環境変数は`spa/.env.local`にも設定できます。
 
-```sh
-npm ci
-npm run dev:spa
-```
+## 設計と制約
 
-盤面編集、JSON入力、最短手順の再生に対応しています。使い方と責務は[spa/README.md](spa/README.md)を参照してください。
+- [Rustの責務分割](api/docs/ARCHITECTURE.md)
+- [Vue SPAの責務分割](spa/README.md)
+- [100×100の探索方式と制約](api/docs/LARGE_BOARDS.md)
+- [速度・メモリの計測結果](api/docs/BENCHMARKS.md)
+- [従来のCLIの使い方](api/docs/CLI.md)
+
+中央4石・黒番開始の通常ルールです。着手とパスをそれぞれ1手として最短化します。任意の100×100盤面の最短解を短時間で発見できる保証はありません。探索上限に達した場合は「到達不可能」と区別して未完了を返します。
+
+各ソースファイルは150行程度を目安に、ドメイン、探索、HTTP、入力・表示、再生処理を分離しています。

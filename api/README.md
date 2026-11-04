@@ -5,10 +5,10 @@
 リポジトリのルートから:
 
 ```sh
-cargo run --release --bin othello-api
+npm run dev:api
 ```
 
-通常のRust環境では`cargo run --release --bin othello-api`でも起動できます。
+通常のRust環境では`cargo run --release --bin othello-api`でも起動できます。開発スクリプトは、必要な場合に利用可能なNixのCリンカーを検出します。
 
 ## GET /api/health
 
@@ -83,7 +83,7 @@ cargo run --release --bin othello-api
 
 APIは同時に1探索を受け付けます。CPU処理をTokioのブロッキングスレッドへ分離し、探索中も他のHTTPリクエストに応答します。ブラウザーを閉じても、受け付け済みの探索は上限または完了まで実行します。
 
-`OTHELLO_BIND`と`OTHELLO_CORS_ORIGINS`で設定します。許可OriginへのCORSヘッダーは返しますが、CORSは認証機能ではありません。
+待ち受けとCORSはルートREADMEの環境変数で設定します。許可OriginへのCORSヘッダーは返しますが、CORSは認証機能ではありません。
 
 ## 責務
 
