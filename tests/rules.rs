@@ -1,4 +1,4 @@
-use othello_sequence::{Action, Board, GameState, Player};
+use othello_sequence::{Action, Board, GameState, Player, shortest_sequence};
 
 #[test]
 fn validates_size_symbols_and_cell_count() {
@@ -10,6 +10,7 @@ fn validates_size_symbols_and_cell_count() {
         Board::parse(4, "....\n.wb.\n.bw.\n....").unwrap(),
         Board::initial(4).unwrap()
     );
+    assert!(shortest_sequence(&Board::initial(4).unwrap(), 0).is_err());
 }
 
 #[test]

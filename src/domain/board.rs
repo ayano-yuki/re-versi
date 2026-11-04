@@ -70,6 +70,10 @@ impl Board {
     pub fn occupied_count(&self) -> usize {
         self.cells.iter().filter(|cell| cell.is_some()).count()
     }
+
+    pub(crate) fn cells(&self) -> &[Option<Player>] {
+        &self.cells
+    }
 }
 
 impl fmt::Display for Board {
