@@ -15,7 +15,7 @@ Rust 1.88以降向けの実装です。4以上の偶数Nについて、通常の
 ## 実行
 
 ```sh
-cargo run --release -- < examples/one_move.json
+cargo run --release -- < api/examples/one_move.json
 ```
 
 入力はJSONオブジェクトです。`N`は盤面サイズ、`board`は各行を表す文字列の配列です。`n`は空き、`b`は黒、`w`は白です。`board`の行数と各行のマス数は、それぞれNと一致させてください。従来の盤面文字`.`・`B`・`W`も使用できます。
@@ -32,7 +32,7 @@ cargo run --release -- < examples/one_move.json
 }
 ```
 
-8×8の入力例は[examples/target.json](examples/target.json)です。この例は中央の初期石があるマスを空きに指定しているため、通常ルールでは到達不可能と判定します。
+8×8の入力例は[api/examples/target.json](api/examples/target.json)です。この例は中央の初期石があるマスを空きに指定しているため、通常ルールでは到達不可能と判定します。
 
 出力例（座標は1始まりの「行 列」）:
 
@@ -69,10 +69,10 @@ cargo run --release -- < examples/one_move.json
 100×100でも同じJSON形式を使います。実行できる100×100・12手の例:
 
 ```sh
-cargo run --release -- < examples/hundred.json
+cargo run --release -- < api/examples/hundred.json
 ```
 
-一般の盤面では状態数が非常に大きくなります。任意の100×100盤面の最短解を短時間で得られる保証はありません。累計探索状態数の上限は既定で500,000です。大きい盤面では反復深化中の再訪もこの上限に含めます。「保存」統計は累計登録数で、現在メモリに保持している盤面数ではありません。詳しくは[LARGE_BOARDS.md](LARGE_BOARDS.md)を参照してください。
+一般の盤面では状態数が非常に大きくなります。任意の100×100盤面の最短解を短時間で得られる保証はありません。累計探索状態数の上限は既定で500,000です。大きい盤面では反復深化中の再訪もこの上限に含めます。「保存」統計は累計登録数で、現在メモリに保持している盤面数ではありません。詳しくは[LARGE_BOARDS.md](api/docs/LARGE_BOARDS.md)を参照してください。
 
 ```sh
 cargo run --release -- --max-states 2000000 < target.json
@@ -106,9 +106,9 @@ cargo test
 cargo clippy --all-targets -- -D warnings
 ```
 
-責務分割と依存関係は[ARCHITECTURE.md](ARCHITECTURE.md)を参照してください。各Rustファイルは150行以下を目安にしています。
+責務分割と依存関係は[ARCHITECTURE.md](api/docs/ARCHITECTURE.md)を参照してください。各Rustファイルは150行以下を目安にしています。
 
-変更前後の計測では、8×8・18着手のケースが20.455 msから3.225 msになりました。条件と全結果は[BENCHMARKS.md](BENCHMARKS.md)を参照してください。
+変更前後の計測では、8×8・18着手のケースが20.455 msから3.225 msになりました。条件と全結果は[BENCHMARKS.md](api/docs/BENCHMARKS.md)を参照してください。
 
 同じ盤面での速度測定（5回の中央値、プロセス起動と入出力を含む）:
 
