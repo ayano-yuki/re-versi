@@ -1,3 +1,4 @@
+mod large;
 mod packed;
 mod result;
 
@@ -10,11 +11,6 @@ pub use result::{SearchOutcome, SearchStats};
 pub fn shortest_sequence(target: &Board, max_states: usize) -> Result<SearchOutcome, InputError> {
     if max_states == 0 {
         return Err(InputError("探索状態数の上限は1以上にしてください".into()));
-    }
-    if target.size() > 8 {
-        return Err(InputError(
-            "この探索方式は8×8以下の盤面に対応しています".into(),
-        ));
     }
     let initial = GameState::initial(target.size())?;
     if initial.board() == target {
@@ -34,5 +30,9 @@ pub fn shortest_sequence(target: &Board, max_states: usize) -> Result<SearchOutc
             stats: SearchStats::initial(),
         });
     }
-    Ok(packed::solve(initial.board(), target, max_states))
+    Ok(if target.size() <= 8 {
+        packed::solve(initial.board(), target, max_states)
+    } else {
+        large::solve(initial.board(), target, max_states)
+    })
 }

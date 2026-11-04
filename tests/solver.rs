@@ -35,8 +35,8 @@ fn rejects_impossible_targets_and_distinguishes_search_limits() {
 }
 
 #[test]
-fn packed_backend_reconstructs_legal_sequences() {
-    for size in [4, 6, 8] {
+fn packed_and_large_board_backends_reconstruct_legal_sequences() {
+    for size in [4, 6, 8, 10, 12] {
         let mut state = GameState::initial(size).unwrap();
         for index in 0..6 {
             let actions = state.legal_actions();

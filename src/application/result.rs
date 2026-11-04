@@ -3,7 +3,7 @@ use crate::domain::Action;
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct SearchStats {
     pub expanded_states: usize,
-    /// Cumulative admitted nodes.
+    /// Cumulative admitted nodes; large-board search reuses the live board.
     pub stored_states: usize,
 }
 
