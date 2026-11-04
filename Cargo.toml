@@ -6,3 +6,5 @@ rust-version = "1.88"
 description = "Find a shortest legal Othello sequence for a target board"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

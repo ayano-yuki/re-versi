@@ -1,7 +1,8 @@
-//! Exact shortest Othello reconstruction.
+//! Exact shortest Othello reconstruction, with JSON input adapters.
 
 mod application;
 mod domain;
+mod infrastructure;
 
 pub use application::{SearchOutcome, SearchStats, shortest_sequence};
 pub use domain::{Action, Board, GameState, InputError, Player};

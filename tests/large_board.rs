@@ -4,6 +4,30 @@ use othello_sequence::{Action, Board, GameState, SearchOutcome, shortest_sequenc
 use support::solution;
 
 #[test]
+fn one_hundred_by_one_hundred_json_reconstructs_a_shortest_sequence() {
+    let mut state = GameState::initial(100).unwrap();
+    for turn in 0..12 {
+        let actions = state.legal_actions();
+        state = state.apply(actions[turn % actions.len()]).unwrap();
+    }
+    let rows: Vec<String> = state
+        .board()
+        .to_string()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let json = serde_json::json!({"N": 100, "board": rows});
+    let target = Board::from_json(&json.to_string()).unwrap();
+    let actions = solution(&target);
+    assert_eq!(actions.len(), target.occupied_count() - 4);
+    assert!(
+        actions
+            .iter()
+            .all(|action| matches!(action, Action::Place { .. }))
+    );
+}
+
+#[test]
 fn hundred_by_hundred_initial_and_limits_are_supported() {
     assert!(solution(&Board::initial(100).unwrap()).is_empty());
     let next = GameState::initial(100)
