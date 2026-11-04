@@ -125,3 +125,14 @@ cargo run --release --bin othello-api
 
 ヘルスチェックは`GET /api/health`、最短探索は`POST /api/v1/solve`です。
 契約と設定は[api/README.md](api/README.md)を参照してください。
+
+## Vue SPA
+
+APIを起動したまま、別ターミナルで実行します。
+
+```sh
+npm ci
+npm run dev:spa
+```
+
+盤面編集、JSON入力、最短手順の再生に対応しています。使い方と責務は[spa/README.md](spa/README.md)を参照してください。

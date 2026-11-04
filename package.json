@@ -1,0 +1,17 @@
+{
+  "name": "othello-studio",
+  "private": true,
+  "workspaces": [
+    "spa"
+  ],
+  "scripts": {
+    "dev:api": "cargo run --release --bin othello-api",
+    "dev:spa": "npm run dev --workspace spa",
+    "build": "npm run build --workspace spa",
+    "test": "npm run test --workspace spa",
+    "test:e2e": "npm run test:e2e --workspace spa",
+    "test:api": "cargo test --workspace",
+    "check:api": "cargo clippy --workspace --all-targets -- -D warnings",
+    "format": "prettier --write 'spa/src/**/*.{vue,ts}' 'spa/tests/*.{ts,mjs}'"
+  }
+}

@@ -1,0 +1,48 @@
+# Vue SPA
+
+Vue 3・TypeScript・Viteで作成した、盤面入力と手順再生のSPAです。API・SPAは同じGitリポジトリ内にあり、HTTPのJSON契約で連携します。
+
+ルートで`npm ci`を実行した後:
+
+```sh
+npm run dev:spa
+npm test
+npm run build
+```
+
+開発中の`/api`は`http://127.0.0.1:8080`へプロキシします。`vite preview`にも同じプロキシを設定しています。本番は`VITE_API_BASE_URL`を指定してビルドするか、Webサーバーで`/api`をRust APIへ転送してください。
+
+## 責務
+
+| ディレクトリ | 責務 |
+| --- | --- |
+| `src/domain/board.ts` | 盤面の入力検証、正規化、編集、座標、石数 |
+| `src/domain/replay.ts` | 着手差分の適用・取り消しとシーク |
+| `src/domain/draw.ts` | Canvas描画とポインター座標変換 |
+| `src/services/` | HTTP通信とJSONダウンロード |
+| `src/composables/workspace.ts` | 編集・探索・再生の状態の連携と提供 |
+| `src/composables/usePlayback.ts` | 再生タイマー、速度、再生位置 |
+| `src/components/` | サイドバー、盤面、入力、手順リスト、再生操作、統計 |
+| `src/styles/` | 共通、レイアウト、各パネル、盤面、操作、レスポンシブ表示 |
+
+`BoardCanvas`は盤面と操作をprops／emitで受け渡します。表示コンポーネントはワークスペースをinjectし、ドメイン処理を直接実装しません。
+
+## 大きい盤面
+
+盤面を10,000個のDOM要素には展開せず、Canvasで描画します。再生は1枚の`Uint8Array`を差分更新し、各手の盤面スナップショットを作りません。
+
+手順一覧は表示範囲と周辺だけをDOMに展開します。表示倍率を上げると、盤面の領域内でスクロールできます。
+
+目標盤面を変更すると前の探索結果と再生状態を破棄します。探索中は入力を無効化し、結果と目標が食い違うことを防ぎます。
+
+## 検証
+
+`npm test`は入力検証と再生の差分・巻き戻しを検証します。`npm run build`はVueの型チェックと本番ビルドです。
+
+APIとSPAを起動した状態で`npm run test:e2e`を実行すると、Playwrightで編集、探索、再生、パス、JSON出力、大きい盤面、エラー表示、モバイルを確認します。
+
+## フォント
+
+`public/fonts/`にNoto Sans JPとSIL Open Font Licenseを同梱しています。日本語の表示に外部のフォント配信サービスは使いません。
+
+API契約は[../api/README.md](../api/README.md)を参照してください。

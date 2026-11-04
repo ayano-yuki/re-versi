@@ -1,0 +1,5 @@
+node_modules
+target
+spa/dist
+package-lock.json
+api

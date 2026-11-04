@@ -1,0 +1,36 @@
+@font-face {
+  font-family: 'Noto Sans JP';
+  src: url('/fonts/noto-sans-jp.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  font-family: 'DM Sans', 'Noto Sans JP', sans-serif;
+  color: #223b30;
+  background: #f6f7f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --green: #204c39;
+  --muted: #839087;
+  --line: #e5e9e1;
+  --mint: #d2e8c8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button, select, summary { cursor: pointer; }
+button { color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+button, a, summary, input, select, textarea, canvas { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, canvas:focus-visible { outline: 3px solid #96ba7f; outline-offset: 3px; }
+button { transition: background .18s, color .18s, box-shadow .18s; }
+button svg { flex-shrink: 0; }
+h1, h2, h3, p { margin: 0; }
+button, a { touch-action: manipulation; }
+select { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 8px 26px 8px 10px; color: #384b3d; }
+code { font: 11px ui-monospace, monospace; padding: 2px 5px; background: #e6eadf; border-radius: 4px; }
+::selection { background: #d1e7c2; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

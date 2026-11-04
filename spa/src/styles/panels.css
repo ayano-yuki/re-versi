@@ -1,0 +1,50 @@
+.card { background: #fff; border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 2px 4px #1b372203; overflow: hidden; }
+.card-heading { display: flex; align-items: center; justify-content: space-between; padding: 21px 23px; border-bottom: 1px solid var(--line); gap: 10px; }
+.section-title { display: flex; gap: 9px; align-items: center; }
+.section-title svg { color: #6b8069; }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .4px; }
+.eyebrow { color: #98a18e; font-size: 8px; letter-spacing: 1.1px; white-space: nowrap; }
+.steps-card .card-heading { padding: 21px 19px; }
+.empty-steps { padding: 53px 30px 58px; display: flex; align-items: center; text-align: center; flex-direction: column; min-height: 390px; }
+.empty-steps strong { font-size: 14px; font-weight: 500; margin-top: 32px; letter-spacing: .5px; }
+.empty-steps p { font-size: 11px; color: #8a9588; line-height: 2; margin-top: 13px; max-width: 200px; }
+.empty-board-icon { display: grid; grid-template-columns: 25px 25px; gap: 4px; padding: 9px; position: relative; background: #f0f3e9; border: 1px solid #dde7d3; border-radius: 14px; transform: rotate(-10deg); }
+.empty-board-icon i { width: 25px; height: 25px; background: #3d5e43; border-radius: 50%; box-shadow: 1px 2px 2px #2c4d2220; }
+.empty-board-icon i:nth-child(2), .empty-board-icon i:nth-child(3) { background: #fff; border: 1px solid #e2e7db; }
+.orbit-ring { position: absolute; width: 107px; height: 107px; border: 1px dashed #d5dfcc; border-radius: 50%; inset: -18px; }
+.empty-pill { color: #91a17d; font-size: 8px; letter-spacing: 1px; margin-top: 28px; display: flex; align-items: center; gap: 6px; background: #f2f5ec; border-radius: 30px; padding: 7px 11px; }
+.how-card { margin-top: 20px; border: 1px solid #e2e6d9; background: #eef1e6; border-radius: 10px; padding: 23px 21px 19px; }
+.how-card .eyebrow { color: #8a9c77; font-size: 8px; }
+.how-card h3 { font-size: 13px; font-weight: 500; margin-top: 13px; letter-spacing: .3px; }
+.how-card p { font-size: 10px; line-height: 2; color: #819075; margin-top: 9px; }
+.small-legend { display: flex; gap: 16px; font-size: 9px; color: #718365; margin-top: 18px; padding-top: 16px; border-top: 1px solid #dce4cf; }
+.small-legend > span { display: flex; align-items: center; gap: 5px; }
+.small-legend .stone-swatch { width: 11px; height: 11px; }
+.success-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; color: #486f3b; background: #eaf3e2; padding: 4px 7px; border-radius: 4px; }
+.result-summary { padding: 23px 21px 20px; }
+.result-summary strong { font-size: 30px; font-weight: 550; letter-spacing: -.5px; }
+.result-summary strong span { font-size: 13px; font-weight: 450; margin-left: 6px; letter-spacing: .2px; }
+.result-summary p { font-size: 10px; color: #8b9887; margin-top: 8px; }
+.result-summary p span { margin: 0 9px; }
+.initial-step { width: 100%; display: flex; align-items: center; gap: 12px; padding: 15px 21px; border: 0; background: #fff; font-size: 11px; border-top: 1px solid #f0f2ec; border-bottom: 1px solid #f0f2ec; text-align: left; color: #72816c; }
+.initial-step.selected { background: #eef4e8; color: #426437; }
+.step-order { font-size: 10px; color: #a2ac99; font-variant-numeric: tabular-nums; width: 21px; flex-shrink: 0; }
+.steps-viewport { height: 372px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #dce3d4 transparent; }
+.virtual-step-group { position: absolute; inset: 0 0 auto; }
+.step-row { width: 100%; height: 62px; padding: 0 21px; display: flex; gap: 12px; align-items: center; border: 0; border-bottom: 1px solid #f1f3ed; background: #fff; text-align: left; }
+.step-row:hover { background: #f6f8f2; }
+.step-row.current-step { background: #eaf3e2; box-shadow: inset 3px 0 #8fae75; }
+.step-description { display: flex; flex-direction: column; gap: 4px; }
+.step-description b { font-size: 11px; font-weight: 450; }
+.step-description b span { font: 500 12px 'DM Sans', sans-serif; margin-left: 12px; }
+.step-description small { font-size: 9px; color: #96a08d; }
+.step-row .stone-swatch { width: 19px; height: 19px; }
+.current-indicator { width: 5px; height: 5px; border-radius: 50%; background: #8aa66e; margin-left: auto; }
+.steps-footnote { font-size: 8px; color: #95a18b; padding: 16px 18px; background: #fafbf7; display: flex; gap: 6px; align-items: center; }
+.legend-indicator { width: 4px; height: 4px; border-radius: 50%; background: #93ac7c; }
+.zero-state { display: grid; place-items: center; gap: 12px; padding: 45px 15px; color: #839873; font-size: 11px; }
+.stats-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.stat-card { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 17px 19px; }
+.stat-card > span { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #8a9583; }
+.stat-card > strong { display: block; margin-top: 11px; font-size: 25px; font-weight: 500; color: #344b37; font-variant-numeric: tabular-nums; }
+.stat-card > strong > small { font-size: 9px; font-weight: 400; color: #8b9a80; margin-left: 6px; }
