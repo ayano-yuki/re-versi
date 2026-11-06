@@ -12,7 +12,7 @@ package.json         npmワークスペース
 
 ## 起動
 
-Rust 1.88以降、Node.js 24以降、npm、Cリンカーが必要です。
+Rust 1.88以降、Node.js 24以降、npm、C99コンパイラーとアーカイバーが必要です。
 
 ```sh
 npm ci
@@ -91,6 +91,8 @@ LinuxではPlaywrightが必要とするOSライブラリも必要です。テス
 - [Rustの責務分割](api/docs/ARCHITECTURE.md)
 - [Vue SPAの責務分割](spa/README.md)
 - [100×100の探索方式と制約](api/docs/LARGE_BOARDS.md)
+- [密な8×8の探索と最短性の根拠](api/docs/DENSE_BOARDS.md)
+- [黒白混在盤面のSAT探索・上限の単位・参照研究](api/docs/SYMBOLIC_SEARCH.md)
 - [速度・メモリの計測結果](api/docs/BENCHMARKS.md)
 - [従来のCLIの使い方](api/docs/CLI.md)
 
