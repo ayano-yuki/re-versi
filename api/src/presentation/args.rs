@@ -13,7 +13,7 @@ pub(super) fn parse() -> Result<Option<Options>, String> {
                      入力: {{\"N\": 4, \"board\": [\"nbnn\", \"nbbn\", \"nbwn\", \"nnnn\"]}}\n\
                      盤面文字: n 空き / b 黒 / w 白\n\
                      Nは4以上の偶数。中央4石・黒番開始。パスも1手と数えます。\n\
-                     --max-states: 累計探索状態数の上限（既定: 500000）"
+                     --max-states: 盤面登録と制約競合の合計上限（既定: 500000）"
                 );
                 return Ok(None);
             }

@@ -7,6 +7,8 @@ use http_body_util::BodyExt;
 use serde_json::Value;
 use tower::ServiceExt;
 
+pub mod solution;
+
 use othello_sequence::http::{ApiState, router};
 
 pub fn app() -> Router {

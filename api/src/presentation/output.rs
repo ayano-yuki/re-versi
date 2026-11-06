@@ -22,6 +22,15 @@ pub(super) fn render(size: usize, outcome: SearchOutcome) -> Result<ExitCode, St
         "探索: 展開 {} 状態 / 保存 {} 状態",
         stats.expanded_states, stats.stored_states
     );
+    if stats.sat_horizons > 0 {
+        eprintln!(
+            "制約探索: 競合 {} / 判断 {} / 手数境界 {} / 探索量 {}",
+            stats.sat_conflicts,
+            stats.sat_decisions,
+            stats.sat_horizons,
+            stats.work_units()
+        );
+    }
     Ok(exit_code)
 }
 

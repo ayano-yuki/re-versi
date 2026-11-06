@@ -25,6 +25,10 @@ pub(super) struct Counts {
 pub(super) struct Stats {
     pub expanded_states: usize,
     pub stored_states: usize,
+    pub work_units: usize,
+    pub sat_conflicts: usize,
+    pub sat_decisions: usize,
+    pub sat_horizons: usize,
     pub elapsed_ms: f64,
 }
 
@@ -33,6 +37,10 @@ impl Stats {
         Self {
             expanded_states: stats.expanded_states,
             stored_states: stats.stored_states,
+            work_units: stats.work_units(),
+            sat_conflicts: stats.sat_conflicts,
+            sat_decisions: stats.sat_decisions,
+            sat_horizons: stats.sat_horizons,
             elapsed_ms,
         }
     }
