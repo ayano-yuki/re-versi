@@ -19,12 +19,16 @@ const number = new Intl.NumberFormat('ja-JP')
     <div class="stat-card">
       <span>
         <Icon name="search" :size="15" />
-        探索した状態
+        探索量
       </span>
       <strong>
-        {{ result ? number.format(result.stats.stored_states) : '—' }}
-        <small>状態</small>
+        {{ result ? number.format(result.stats.work_units ?? result.stats.stored_states) : '—' }}
+        <small>回</small>
       </strong>
+      <small v-if="result && (result.stats.sat_horizons ?? 0) > 0" class="solver-detail">
+        盤面 {{ number.format(result.stats.stored_states) }} ＋制約競合
+        {{ number.format(result.stats.sat_conflicts ?? 0) }}
+      </small>
     </div>
     <div class="stat-card">
       <span>

@@ -5,12 +5,12 @@ const { busy, error, maxStates, search, result } = useWorkspace()
 </script>
 <template>
   <div class="search-section">
-    <label class="limit-control">
-      探索の上限
+    <label class="limit-control" title="盤面の登録数と、制約探索の競合数を合計した上限です。">
+      探索量の上限
       <select v-model.number="maxStates" :disabled="busy" aria-label="探索の上限">
-        <option :value="10000">10,000 状態</option>
-        <option :value="100000">100,000 状態</option>
-        <option :value="500000">500,000 状態</option>
+        <option :value="10000">10,000 回</option>
+        <option :value="100000">100,000 回</option>
+        <option :value="500000">500,000 回</option>
       </select>
     </label>
     <button class="button primary search-button" :disabled="busy" @click="search">

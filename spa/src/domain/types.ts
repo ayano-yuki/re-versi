@@ -10,6 +10,14 @@ export type SolveResult = {
   initial_board: string[]
   steps: Step[]
   counts: { turns: number; placements: number; passes: number } | null
-  stats: { expanded_states: number; stored_states: number; elapsed_ms: number }
+  stats: {
+    expanded_states: number
+    stored_states: number
+    work_units?: number
+    sat_conflicts?: number
+    sat_decisions?: number
+    sat_horizons?: number
+    elapsed_ms: number
+  }
 }
 export type Connection = 'checking' | 'online' | 'offline'

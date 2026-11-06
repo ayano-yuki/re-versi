@@ -14,7 +14,7 @@ export async function openBrowser() {
 }
 export async function solve(page, turns) {
   await page.getByRole('button', { name: '最短手順を探索', exact: true }).click()
-  await page.locator('.result-summary').waitFor()
+  await page.locator('.result-summary').waitFor({ timeout: 120_000 })
   assert.match(await page.locator('.result-summary').innerText(), new RegExp(`${turns}\\s*手`))
 }
 export async function setJson(page, value) {
