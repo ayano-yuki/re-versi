@@ -1,9 +1,12 @@
-use super::{geometry::Geometry, position::Position};
+use super::{geometry::Geometry, position::Position, stability::Stability};
+use crate::application::endgame::Endgame;
 
 pub(super) struct Target {
     pub position: Position,
     pub occupied: u64,
     immutable: u64,
+    stability: Stability,
+    endgame: Endgame,
 }
 
 impl Target {
@@ -13,19 +16,39 @@ impl Target {
             position,
             occupied,
             immutable: geometry.immutable_squares(occupied),
+            stability: Stability::new(geometry),
+            endgame: Endgame::from_bits(geometry.size, position.black, position.white),
         }
     }
 
-    pub fn compatible(&self, position: Position) -> bool {
+    pub fn compatible(&self, position: Position, geometry: &Geometry) -> bool {
         let wrong =
             (position.black & !self.position.black) | (position.white & !self.position.white);
         if wrong & self.immutable != 0 {
             return false;
         }
-        position.occupied() != self.occupied || position == self.position
+        if position.occupied() == self.occupied {
+            return position == self.position;
+        }
+        if wrong != 0 {
+            let full = self.stability.full_axes(position.occupied());
+            for color in [position.black, position.white] {
+                if color & wrong != 0 && self.stability.stable(color, &full, geometry) & wrong != 0
+                {
+                    return false;
+                }
+            }
+        }
+        true
     }
 
     pub fn mismatches(&self, position: Position) -> u32 {
         ((position.black ^ self.position.black) & position.occupied()).count_ones()
+    }
+
+    /// The last placement must flip at least one disc and cannot reuse a center disc.
+    pub fn minimum_passes(&self) -> usize {
+        let placements = self.occupied.count_ones() as usize - 4;
+        self.endgame.minimum_passes(placements)
     }
 }

@@ -18,7 +18,7 @@ impl Geometry {
     }
 
     #[inline]
-    fn shift(&self, bits: u64, direction: usize) -> u64 {
+    pub fn shift(&self, bits: u64, direction: usize) -> u64 {
         let shifted = match direction {
             0 => (bits & !self.right_column) << 1,
             1 => (bits & !self.left_column) >> 1,
@@ -70,5 +70,14 @@ impl Geometry {
             can_flip |= self.shift(occupied, a) & self.shift(occupied, b);
         }
         occupied & !can_flip
+    }
+
+    pub fn edge_squares(&self) -> u64 {
+        let row = (1 << self.size) - 1;
+        self.left_column | self.right_column | row | (row << (self.size * (self.size - 1)))
+    }
+
+    pub fn mask(&self) -> u64 {
+        self.mask
     }
 }

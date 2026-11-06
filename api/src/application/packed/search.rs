@@ -1,7 +1,7 @@
 use std::collections::{HashMap, VecDeque};
 
 use crate::application::{SearchOutcome, SearchStats};
-use crate::domain::{Action, Board, Player};
+use crate::domain::{Action, Player};
 
 use super::candidates::{Candidates, PASS};
 use super::{geometry::Geometry, position::Position, target::Target};
@@ -13,14 +13,13 @@ struct Node {
     action: u8,
 }
 
-pub(crate) fn solve(initial: &Board, target: &Board, max_states: usize) -> SearchOutcome {
-    let geometry = Geometry::new(target.size());
-    let target = Target::new(Position::from_board(target), &geometry);
-    let initial = Position::from_board(initial);
-    let mut stats = SearchStats::initial();
-    if !target.compatible(initial) {
-        return SearchOutcome::Unreachable { stats };
-    }
+pub(super) fn solve(
+    initial: Position,
+    target: &Target,
+    geometry: &Geometry,
+    max_states: usize,
+    mut stats: SearchStats,
+) -> SearchOutcome {
     let mut nodes = vec![Node {
         position: initial,
         parent: usize::MAX,
@@ -49,7 +48,7 @@ pub(crate) fn solve(initial: &Board, target: &Board, max_states: usize) -> Searc
         } else {
             Player::White
         };
-        let candidates = Candidates::generate(&geometry, position, player, &target);
+        let candidates = Candidates::generate(geometry, position, player, target);
         for candidate in candidates.as_slice().iter().rev() {
             let next_cost = cost + 1;
             if let Some(&previous) = best[1 - turn].get(&candidate.position)
@@ -57,7 +56,7 @@ pub(crate) fn solve(initial: &Board, target: &Board, max_states: usize) -> Searc
             {
                 continue;
             }
-            if nodes.len() >= max_states {
+            if stats.stored_states >= max_states {
                 return SearchOutcome::LimitReached { stats };
             }
             let next_id = nodes.len();
@@ -74,7 +73,7 @@ pub(crate) fn solve(initial: &Board, target: &Board, max_states: usize) -> Searc
             } else {
                 open.push_front(next_id);
             }
-            stats.stored_states = nodes.len();
+            stats.stored_states += 1;
         }
     }
     SearchOutcome::Unreachable { stats }

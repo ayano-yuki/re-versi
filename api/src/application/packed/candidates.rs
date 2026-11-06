@@ -43,7 +43,7 @@ impl Candidates {
             moves &= moves - 1;
             let flips = geometry.flips(own, opponent, square);
             let next = position.play(player, square, flips);
-            if target.compatible(next) {
+            if target.compatible(next, geometry) {
                 candidates.push(next, index, target.mismatches(next));
             }
         }
