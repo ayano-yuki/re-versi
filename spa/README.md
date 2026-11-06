@@ -21,11 +21,14 @@ npm run build
 | `src/domain/draw.ts` | Canvas描画とポインター座標変換 |
 | `src/services/` | HTTP通信とJSONダウンロード |
 | `src/composables/workspace.ts` | 編集・探索・再生の状態の連携と提供 |
+| `src/composables/useSolver.ts` | API接続状態、探索リクエスト、上限・結果・エラー・実行中状態 |
 | `src/composables/usePlayback.ts` | 再生タイマー、速度、再生位置 |
 | `src/components/` | サイドバー、盤面、入力、手順リスト、再生操作、統計 |
 | `src/styles/` | 共通、レイアウト、各パネル、盤面、操作、レスポンシブ表示 |
 
 `BoardCanvas`は盤面と操作をprops／emitで受け渡します。表示コンポーネントはワークスペースをinjectし、ドメイン処理を直接実装しません。
+
+`workspace`は入力の読み取り、探索開始時の再生停止、結果を受けた表示切り替えを`useSolver`に渡します。`useSolver`はHTTP呼び出しと探索状態を管理し、盤面の編集や再生手順を直接操作しません。
 
 ## 大きい盤面
 
