@@ -5,14 +5,14 @@ import type { BoardInput, Cell } from '../domain/types.ts'
 import { downloadBoard } from '../services/download.ts'
 import { usePlayback } from './usePlayback.ts'
 import { useSolver } from './useSolver.ts'
-import eight from '../samples/eight.json'
 
 function createWorkspace() {
-  const target = shallowRef<BoardInput>(eight)
+  const initial = initialBoard(8)
+  const target = shallowRef<BoardInput>(initial)
   const brush = ref<Cell>('b'),
     inputMode = ref<'board' | 'json'>('board')
   const view = ref<'target' | 'replay'>('target'),
-    json = ref(JSON.stringify(eight, null, 2))
+    json = ref(JSON.stringify(initial, null, 2))
   const zoom = ref(1),
     editRevision = ref(0),
     playback = usePlayback()

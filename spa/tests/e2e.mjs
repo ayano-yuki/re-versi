@@ -5,6 +5,32 @@ import { checkSearchJobs } from './browser-jobs.mjs'
 
 const { browser, page, errors } = await openBrowser()
 try {
+  assert.deepEqual(await page.locator('.stone-counts b').allTextContents(), ['2', '2', '60'])
+  const searchMode = page.getByRole('combobox', { name: '探索方法', exact: true })
+  assert.equal(await searchMode.inputValue(), 'complete')
+  await page.getByRole('combobox', { name: '盤面サイズ', exact: true }).selectOption('10')
+  assert.equal(await searchMode.inputValue(), 'complete')
+  assert.ok(!(await searchMode.locator('option[value="complete"]').isDisabled()))
+  await setJson(page, {
+    N: 10,
+    board: [
+      'nnnnnnnnnn',
+      'nnnnnnnnnn',
+      'nnnnnnnnnn',
+      'nnnnbnnnnn',
+      'nnnnbbnnnn',
+      'nnnnbwnnnn',
+      'nnnnnnnnnn',
+      'nnnnnnnnnn',
+      'nnnnnnnnnn',
+      'nnnnnnnnnn',
+    ],
+  })
+  await solve(page, 1)
+  await page.getByRole('tab', { name: 'ビジュアル入力', exact: true }).click()
+  await page.getByRole('combobox', { name: '盤面サイズ', exact: true }).selectOption('8')
+  console.log('PASS: standard initial board and search modes across board sizes')
+
   const blackBefore = await page.locator('.stone-counts b').first().innerText()
   const canvas = page.locator('canvas')
   const bounds = await canvas.boundingBox()
