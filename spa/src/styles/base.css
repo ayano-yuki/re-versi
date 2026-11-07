@@ -1,22 +1,20 @@
 @font-face {
   font-family: 'Noto Sans JP';
-  src: url('/fonts/noto-sans-jp.ttf') format('truetype');
+  src: url('/fonts/noto-sans-jp.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  font-family: 'DM Sans', 'Noto Sans JP', sans-serif;
+  --font-ui: 'Noto Sans JP', system-ui, sans-serif;
+  font-family: var(--font-ui);
   color: #223b30;
   background: #f6f7f2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --green: #204c39;
-  --muted: #839087;
   --line: #e5e9e1;
-  --mint: #d2e8c8;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }

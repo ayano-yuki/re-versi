@@ -3,7 +3,6 @@
 .section-title { display: flex; gap: 9px; align-items: center; }
 .section-title svg { color: #6b8069; }
 h2 { font-size: 13px; font-weight: 600; letter-spacing: .4px; }
-.eyebrow { color: #98a18e; font-size: 8px; letter-spacing: 1.1px; white-space: nowrap; }
 .steps-card .card-heading { padding: 21px 19px; }
 .empty-steps { padding: 53px 30px 58px; display: flex; align-items: center; text-align: center; flex-direction: column; min-height: 390px; }
 .empty-steps strong { font-size: 14px; font-weight: 500; margin-top: 32px; letter-spacing: .5px; }
@@ -29,7 +28,7 @@ h2 { font-size: 13px; font-weight: 600; letter-spacing: .4px; }
 .step-row.current-step { background: #eaf3e2; box-shadow: inset 3px 0 #8fae75; }
 .step-description { display: flex; flex-direction: column; gap: 4px; }
 .step-description b { font-size: 11px; font-weight: 450; }
-.step-description b span { font: 500 12px 'DM Sans', sans-serif; margin-left: 12px; }
+.step-description b span { font: 500 12px var(--font-ui); margin-left: 12px; }
 .step-description small { font-size: 9px; color: #96a08d; }
 .step-row .stone-swatch { width: 19px; height: 19px; }
 .current-indicator { width: 5px; height: 5px; border-radius: 50%; background: #8aa66e; margin-left: auto; }

@@ -30,7 +30,6 @@
   .workspace { width: 100%; margin: 0; padding: 26px 16px; }
   .header-actions { justify-content: space-between; width: 100%; }
   .card-heading { padding: 17px; }
-  .eyebrow { font-size: 7px; }
   .editor-tabs { padding: 0 17px; gap: 24px; }
   .editor-tabs > button { padding-top: 13px; font-size: 10px; }
   .board-toolbar { padding: 16px 13px 10px; gap: 10px; }
