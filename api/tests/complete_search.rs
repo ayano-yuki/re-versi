@@ -22,7 +22,7 @@ fn complete_search_matches_independent_shortest_paths_and_forced_passes() {
         assert_eq!(actions.len(), reference.len());
         assert_eq!(support::replay(4, &actions).board(), &target);
     }
-    let target = Board::from_json(include_str!("../../spa/src/samples/four.json")).unwrap();
+    let target = Board::from_json(include_str!("../../examples/four.json")).unwrap();
     let Completion::Found { actions, .. } =
         complete_sequence(&target, &SearchControl::default()).unwrap()
     else {
@@ -34,7 +34,7 @@ fn complete_search_matches_independent_shortest_paths_and_forced_passes() {
 
 #[test]
 fn complete_search_finishes_an_eight_by_eight_target_that_exceeds_the_old_budget() {
-    let target = Board::from_json(include_str!("../examples/sparse24.json")).unwrap();
+    let target = Board::from_json(include_str!("../../examples/sparse24.json")).unwrap();
     let SearchOutcome::Found {
         actions: bounded,
         stats,

@@ -29,7 +29,7 @@ fn last_placement_bound_preserves_all_small_board_paths() {
 
 #[test]
 fn islands_cannot_end_with_white_and_initial_centers_are_never_placements() {
-    let board = Board::from_json(include_str!("../../examples/white_islands.json")).unwrap();
+    let board = Board::from_json(include_str!("../../../examples/white_islands.json")).unwrap();
     let endgame = Endgame::from_board(&board);
     assert_eq!(endgame.last_squares(Player::White), 0);
     assert_ne!(endgame.last_squares(Player::Black), 0);
@@ -42,8 +42,10 @@ fn islands_cannot_end_with_white_and_initial_centers_are_never_placements() {
 
 #[test]
 fn checkerboard_has_three_disc_runs_but_no_possible_last_placement() {
-    let board =
-        Board::from_json(include_str!("../../examples/unreachable_checkerboard.json")).unwrap();
+    let board = Board::from_json(include_str!(
+        "../../../examples/unreachable_checkerboard.json"
+    ))
+    .unwrap();
     let endgame = Endgame::from_board(&board);
     for player in [Player::Black, Player::White] {
         assert_eq!(endgame.last_squares(player), 0);

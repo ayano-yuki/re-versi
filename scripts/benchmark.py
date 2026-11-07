@@ -88,7 +88,7 @@ def measure(binary, target, repeats, max_states):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", default=str(Path(__file__).resolve().parents[2] / "target/release/othello-sequence"))
+    parser.add_argument("--binary", default=str(Path(__file__).resolve().parents[1] / "target/release/othello-sequence"))
     parser.add_argument("--repeat", type=int, default=5)
     parser.add_argument("--max-states", type=int, default=100_000)
     parser.add_argument("--output")

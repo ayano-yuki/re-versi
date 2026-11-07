@@ -62,7 +62,7 @@ async fn rejects_invalid_dimensions_symbols_fields_and_budgets() {
 
 #[tokio::test]
 async fn supports_hundred_by_hundred_without_full_board_snapshots_per_step() {
-    let request: Value = serde_json::from_str(include_str!("../examples/hundred.json")).unwrap();
+    let request: Value = serde_json::from_str(include_str!("../../examples/hundred.json")).unwrap();
     let (status, body) = solve(app(), request).await;
     assert_eq!(status, 200);
     assert_eq!(body["counts"]["turns"], 12);

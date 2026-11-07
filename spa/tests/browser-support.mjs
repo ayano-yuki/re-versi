@@ -26,6 +26,6 @@ export async function setJson(page, value) {
     .fill(typeof value === 'string' ? value : JSON.stringify(value))
 }
 export async function loadSample(page, name) {
-  const value = JSON.parse(await readFile(new URL(`../src/samples/${name}.json`, import.meta.url), 'utf8'))
+  const value = JSON.parse(await readFile(new URL(`../../examples/${name}.json`, import.meta.url), 'utf8'))
   await setJson(page, value)
 }

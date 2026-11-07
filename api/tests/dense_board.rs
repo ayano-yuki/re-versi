@@ -4,8 +4,8 @@ mod support;
 use othello_sequence::{Action, Board, SearchOutcome, shortest_sequence};
 use support::replay;
 
-const TARGET: &str = include_str!("../examples/black60.json");
-const WHITE_TARGET: &str = include_str!("../examples/white64.json");
+const TARGET: &str = include_str!("../../examples/black60.json");
+const WHITE_TARGET: &str = include_str!("../../examples/white64.json");
 
 #[test]
 fn supplied_sixty_black_stones_have_a_proven_shortest_sequence_within_budget() {

@@ -2,7 +2,7 @@ mod http_support;
 
 use othello_sequence::{Board, SearchOutcome, shortest_sequence};
 
-const TARGET: &str = include_str!("../examples/quadrants.json");
+const TARGET: &str = include_str!("../../examples/quadrants.json");
 
 #[tokio::test]
 async fn supplied_quadrants_are_solved_at_the_placement_lower_bound() {

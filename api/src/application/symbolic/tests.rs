@@ -40,7 +40,7 @@ fn symbolic_plans_match_independent_breadth_first_paths() {
 fn symbolic_search_proves_the_shorter_bound_before_accepting_a_forced_pass() {
     let target = Board::from_json(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../spa/src/samples/four.json"
+        "/../examples/four.json"
     )))
     .unwrap();
     let mut stats = SearchStats::initial();
@@ -88,7 +88,7 @@ fn symbolic_search_rejects_impossible_first_placements_and_honors_the_budget() {
             }
         }
     }
-    let target = Board::from_json(include_str!("../../../examples/quadrants.json")).unwrap();
+    let target = Board::from_json(include_str!("../../../../examples/quadrants.json")).unwrap();
     let mut stats = SearchStats::initial();
     assert!(attempt(&target, 1, &mut stats).is_none());
     assert_eq!(stats.sat_horizons, 0);
@@ -104,7 +104,7 @@ fn full_unsat_proofs_are_distinct_from_an_exhausted_budget() {
     ));
     assert_eq!(stats.sat_horizons, 1);
 
-    let hard = Board::from_json(include_str!("../../../examples/quadrants.json")).unwrap();
+    let hard = Board::from_json(include_str!("../../../../examples/quadrants.json")).unwrap();
     let mut stats = SearchStats::initial();
     assert!(matches!(
         super::with_frontier(&hard, 1, &mut stats, &[]),

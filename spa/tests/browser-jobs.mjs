@@ -3,7 +3,7 @@ import { assert, setJson, solve } from './browser-support.mjs'
 
 export async function checkSearchJobs(page) {
   const target = JSON.parse(
-    await readFile(new URL('../../api/examples/quadrants.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../examples/quadrants.json', import.meta.url), 'utf8'),
   )
   let submitted = 0
   const count = (request) => {

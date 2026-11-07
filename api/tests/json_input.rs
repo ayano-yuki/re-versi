@@ -2,7 +2,7 @@ use othello_sequence::{Action, Board, SearchOutcome, shortest_sequence};
 
 #[test]
 fn json_one_move_example_is_solved() {
-    let target = Board::from_json(include_str!("../examples/one_move.json")).unwrap();
+    let target = Board::from_json(include_str!("../../examples/one_move.json")).unwrap();
     assert_eq!(target.size(), 4);
     assert_eq!(target.to_string(), ".B..\n.BB.\n.BW.\n....");
     match shortest_sequence(&target, 100).unwrap() {
@@ -15,7 +15,10 @@ fn json_one_move_example_is_solved() {
 
 #[test]
 fn accepts_the_requested_eight_by_eight_format() {
-    let target = Board::from_json(include_str!("../examples/target.json")).unwrap();
+    let target = Board::from_json(include_str!(
+        "../../examples/unreachable_missing_centers.json"
+    ))
+    .unwrap();
     assert_eq!(target.size(), 8);
     assert_eq!(target.occupied_count(), 40);
     assert!(matches!(

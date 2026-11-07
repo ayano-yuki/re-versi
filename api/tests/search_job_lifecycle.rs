@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 #[tokio::test]
 async fn synchronous_eight_by_eight_defaults_to_completion_without_a_budget() {
     let app = http_support::app();
-    let input: Value = serde_json::from_str(include_str!("../examples/sparse24.json")).unwrap();
+    let input: Value = serde_json::from_str(include_str!("../../examples/sparse24.json")).unwrap();
     let mut bounded = input.clone();
     bounded["max_states"] = json!(1);
     let (_, limited) = call(&app, "POST", "/api/v1/solve", Some(bounded)).await;
@@ -78,7 +78,7 @@ async fn admission_is_bounded_but_duplicates_still_attach_to_a_full_queue() {
 #[tokio::test]
 async fn active_native_search_reports_progress_cancels_and_releases_its_cpu_slot() {
     let app = http_support::app();
-    let input = serde_json::from_str(include_str!("../examples/quadrants.json")).unwrap();
+    let input = serde_json::from_str(include_str!("../../examples/quadrants.json")).unwrap();
     let (_, accepted) = call(&app, "POST", "/api/v1/searches", Some(input)).await;
     let id = accepted["id"].as_str().unwrap();
     let path = format!("/api/v1/searches/{id}");

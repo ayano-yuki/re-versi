@@ -3,7 +3,7 @@ import { assert, setJson, solve } from './browser-support.mjs'
 
 export async function checkDenseTargets(page) {
   const denseTarget = JSON.parse(
-    await readFile(new URL('../../api/examples/black60.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../examples/black60.json', import.meta.url), 'utf8'),
   )
   await setJson(page, denseTarget)
   await page.getByRole('combobox', { name: '探索方法', exact: true }).selectOption('bounded')
@@ -18,7 +18,7 @@ export async function checkDenseTargets(page) {
   console.log('PASS: dense 8x8 target finds and replays the shortest 57 turns within 500,000 states')
 
   const whiteTarget = JSON.parse(
-    await readFile(new URL('../../api/examples/white64.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../examples/white64.json', import.meta.url), 'utf8'),
   )
   await setJson(page, whiteTarget)
   await solve(page, 60)
@@ -31,7 +31,7 @@ export async function checkDenseTargets(page) {
   console.log('PASS: full white 8x8 target finds and replays 60 turns within 500,000 states')
 
   const quadrants = JSON.parse(
-    await readFile(new URL('../../api/examples/quadrants.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../examples/quadrants.json', import.meta.url), 'utf8'),
   )
   await setJson(page, quadrants)
   await solve(page, 60)
@@ -45,7 +45,7 @@ export async function checkDenseTargets(page) {
   console.log('PASS: mixed quadrant target, shortest 60-turn replay and explicit solver work counters')
 
   const islands = JSON.parse(
-    await readFile(new URL('../../api/examples/white_islands.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../examples/white_islands.json', import.meta.url), 'utf8'),
   )
   await setJson(page, islands)
   await solve(page, 61)
@@ -58,7 +58,7 @@ export async function checkDenseTargets(page) {
   console.log('PASS: white corner and center islands, shortest 61-turn replay with one forced pass')
 
   const sparse = JSON.parse(
-    await readFile(new URL('../../api/examples/sparse24.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../examples/sparse24.json', import.meta.url), 'utf8'),
   )
   await setJson(page, sparse)
   await page.getByRole('combobox', { name: '探索の上限', exact: true }).selectOption('100000')

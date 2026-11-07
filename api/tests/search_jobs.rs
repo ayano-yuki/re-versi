@@ -18,7 +18,7 @@ fn one_move_10() -> Value {
 #[tokio::test]
 async fn complete_job_finishes_the_previously_limited_eight_by_eight() {
     let app = http_support::app();
-    let input = serde_json::from_str(include_str!("../examples/sparse24.json")).unwrap();
+    let input = serde_json::from_str(include_str!("../../examples/sparse24.json")).unwrap();
     let (status, submitted) = call(&app, "POST", "/api/v1/searches", Some(input)).await;
     assert!(status == 200 || status == 202);
     let view = finished(&app, submitted["id"].as_str().unwrap()).await;
@@ -90,7 +90,7 @@ async fn limited_results_are_not_cached_and_concurrent_requests_are_coalesced() 
     let (_, hit) = call(&app, "POST", "/api/v1/solve", Some(limited)).await;
     assert_eq!(hit["status"], "found");
     assert_eq!(hit["stats"]["cache_hit"], true);
-    let input: Value = serde_json::from_str(include_str!("../examples/sparse24.json")).unwrap();
+    let input: Value = serde_json::from_str(include_str!("../../examples/sparse24.json")).unwrap();
     let (a, b) = tokio::join!(
         call(&app, "POST", "/api/v1/solve", Some(input.clone())),
         call(&app, "POST", "/api/v1/solve", Some(input))
