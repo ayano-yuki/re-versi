@@ -18,6 +18,16 @@ export type SolveResult = {
     sat_decisions?: number
     sat_horizons?: number
     elapsed_ms: number
+    cache_hit?: boolean
   }
 }
 export type Connection = 'checking' | 'online' | 'offline'
+export type SearchMode = 'complete' | 'bounded'
+export type SearchJob = {
+  id: string
+  status: 'queued' | 'running' | 'completed' | 'cancelled' | 'failed'
+  reused: boolean
+  progress: { phase: string; horizon: number; stats: SolveResult['stats'] }
+  result: SolveResult | null
+  error: string | null
+}

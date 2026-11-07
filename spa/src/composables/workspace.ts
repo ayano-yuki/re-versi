@@ -21,6 +21,7 @@ function createWorkspace() {
   const { invalidate: invalidateSearch, ...solver } = useSolver({
     input: () => parseBoard(inputMode.value === 'json' ? json.value : JSON.stringify(target.value)),
     started: playback.pause,
+    restored: (input) => load(input),
     completed(response) {
       playback.load(response)
       view.value = response.status === 'found' ? 'replay' : 'target'

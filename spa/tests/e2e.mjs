@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { assert, openBrowser, setJson, solve } from './browser-support.mjs'
 import { checkDenseTargets } from './browser-dense.mjs'
+import { checkSearchJobs } from './browser-jobs.mjs'
 
 const { browser, page, errors } = await openBrowser()
 try {
@@ -46,6 +47,7 @@ try {
   assert.ok(await page.locator('.step-row').filter({ hasText: 'パス' }).count())
   console.log('PASS: JSON export and forced-pass sequence')
 
+  await checkSearchJobs(page)
   await checkDenseTargets(page)
 
   await page.getByRole('button', { name: /大きな盤面/ }).click()

@@ -29,6 +29,7 @@ const number = new Intl.NumberFormat('ja-JP')
         盤面 {{ number.format(result.stats.stored_states) }} ＋制約競合
         {{ number.format(result.stats.sat_conflicts ?? 0) }}
       </small>
+      <small v-if="result?.stats.cache_hit" class="solver-detail">計算済みの結果を再利用</small>
     </div>
     <div class="stat-card">
       <span>
