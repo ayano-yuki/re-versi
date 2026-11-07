@@ -1,4 +1,5 @@
 use serde::Serialize;
+use std::sync::Arc;
 
 use super::steps::Step;
 use crate::{Board, SearchStats};
@@ -8,8 +9,8 @@ pub(super) struct SolveResponse {
     pub status: &'static str,
     #[serde(rename = "N")]
     pub size: usize,
-    pub initial_board: Vec<String>,
-    pub steps: Vec<Step>,
+    pub initial_board: Arc<[String]>,
+    pub steps: Arc<[Step]>,
     pub counts: Option<Counts>,
     pub stats: Stats,
 }

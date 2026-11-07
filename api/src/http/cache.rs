@@ -1,16 +1,13 @@
 use super::response::SolveResponse;
 use crate::Board;
-use std::{
-    collections::{HashMap, VecDeque},
-    sync::Arc,
-};
+use std::collections::{HashMap, VecDeque};
 
 const MAX_ENTRIES: usize = 128;
 const MAX_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Default)]
 pub(super) struct Cache {
-    entries: HashMap<Board, (Arc<SolveResponse>, usize)>,
+    entries: HashMap<Board, (SolveResponse, usize)>,
     order: VecDeque<Board>,
     bytes: usize,
 }
@@ -18,7 +15,7 @@ pub(super) struct Cache {
 impl Cache {
     pub fn get(&mut self, target: &Board) -> Option<SolveResponse> {
         let (response, _) = self.entries.get(target)?;
-        let mut result = response.as_ref().clone();
+        let mut result = response.clone();
         result.stats.cache_hit = true;
         result.stats.elapsed_ms = 0.0;
         self.order.retain(|key| key != target);
@@ -46,7 +43,7 @@ impl Cache {
         self.bytes += bytes;
         self.order.push_back(target.clone());
         self.entries
-            .insert(target.clone(), (Arc::new(response.clone()), bytes));
+            .insert(target.clone(), (response.clone(), bytes));
     }
 
     fn remove(&mut self, key: &Board) {

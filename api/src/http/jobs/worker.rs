@@ -46,8 +46,8 @@ pub(super) fn spawn(
         let result = tokio::task::spawn_blocking(move || {
             let _permit = permit;
             match mode {
-                Mode::Complete => service::complete(executing.target.clone(), &executing.control),
-                Mode::Bounded(limit) => service::solve(executing.target.clone(), limit).map(Some),
+                Mode::Complete => service::complete(&executing.target, &executing.control),
+                Mode::Bounded(limit) => service::solve(&executing.target, limit).map(Some),
             }
         })
         .await

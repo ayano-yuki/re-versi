@@ -31,10 +31,7 @@ pub struct ApiState {
 
 impl Default for ApiState {
     fn default() -> Self {
-        Self {
-            searches: Arc::new(Semaphore::new(1)),
-            jobs: Arc::new(jobs::Jobs::default()),
-        }
+        Self::with_workers(1)
     }
 }
 

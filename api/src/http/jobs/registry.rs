@@ -16,7 +16,7 @@ pub(super) struct Registry {
     epoch: String,
     next: u64,
     jobs: BTreeMap<u64, Arc<Job>>,
-    active: HashMap<(Board, Mode), u64>,
+    active: HashMap<Board, HashMap<Mode, u64>>,
 }
 
 impl Default for Registry {
@@ -44,7 +44,7 @@ impl Registry {
             })
     }
     pub fn existing(&self, target: &Board, mode: Mode) -> Option<Arc<Job>> {
-        let id = self.active.get(&(target.clone(), mode))?;
+        let id = self.active.get(target)?.get(&mode)?;
         self.jobs
             .get(id)
             .filter(|job| job.status().active() && !job.control.is_cancelled())
@@ -75,17 +75,24 @@ impl Registry {
         }
         self.next = self.next.checked_add(1).expect("job identifier space");
         let token = format!("{}{:016x}", self.epoch, self.next);
-        let job = Arc::new(Job::new(self.next, token, target.clone()));
+        let job = Arc::new(Job::new(self.next, token, target));
         if active {
-            self.active.insert((target, mode), job.id);
+            self.active
+                .entry(job.target.clone())
+                .or_default()
+                .insert(mode, job.id);
         }
         self.jobs.insert(job.id, job.clone());
         job
     }
     pub fn finished(&mut self, job: &Job, mode: Mode) {
-        let key = (job.target.clone(), mode);
-        if self.active.get(&key) == Some(&job.id) {
-            self.active.remove(&key);
+        if let Some(modes) = self.active.get_mut(&job.target) {
+            if modes.get(&mode) == Some(&job.id) {
+                modes.remove(&mode);
+            }
+            if modes.is_empty() {
+                self.active.remove(&job.target);
+            }
         }
         if matches!(mode, Mode::Bounded(_)) {
             self.jobs.remove(&job.id);

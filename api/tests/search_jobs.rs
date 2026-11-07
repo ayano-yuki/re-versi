@@ -78,6 +78,21 @@ async fn proved_cache_bypasses_busy_slots_and_normalizes_aliases() {
 }
 
 #[tokio::test]
+async fn reusing_a_result_does_not_modify_the_original_job_statistics() {
+    let app = http_support::app();
+    let (_, submitted) = call(&app, "POST", "/api/v1/searches", Some(one_move())).await;
+    let id = submitted["id"].as_str().unwrap();
+    let original = finished(&app, id).await;
+    assert_eq!(original["result"]["stats"]["cache_hit"], false);
+    let (code, cached) = call(&app, "POST", "/api/v1/solve", Some(one_move())).await;
+    assert_eq!(code, 200);
+    assert_eq!(cached["stats"]["cache_hit"], true);
+    assert_eq!(cached["steps"], original["result"]["steps"]);
+    let again = finished(&app, id).await;
+    assert_eq!(again["result"], original["result"]);
+}
+
+#[tokio::test]
 async fn limited_results_are_not_cached_and_concurrent_requests_are_coalesced() {
     let app = http_support::app();
     let mut limited = one_move();
