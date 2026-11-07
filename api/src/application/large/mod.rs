@@ -9,7 +9,7 @@ mod search;
 mod transition;
 mod walk;
 
-pub(super) use search::solve;
+pub(super) use search::{complete, solve};
 
 #[cfg(test)]
 mod memo_tests;

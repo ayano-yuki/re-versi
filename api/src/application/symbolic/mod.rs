@@ -1,5 +1,6 @@
 mod budget;
 mod cnf;
+pub(super) mod continuous;
 mod frontier;
 mod model;
 mod plan;

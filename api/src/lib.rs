@@ -5,5 +5,8 @@ mod domain;
 pub mod http;
 mod infrastructure;
 
-pub use application::{SearchOutcome, SearchStats, shortest_sequence};
+pub use application::{
+    Completion, SearchControl, SearchOutcome, SearchProgress, SearchStats, complete_sequence,
+    shortest_sequence,
+};
 pub use domain::{Action, Board, GameState, InputError, Player};

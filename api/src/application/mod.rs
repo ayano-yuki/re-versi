@@ -1,3 +1,5 @@
+mod complete;
+mod control;
 mod endgame;
 mod frontier;
 mod large;
@@ -10,6 +12,8 @@ mod endgame_tests;
 
 use crate::domain::{Board, GameState, InputError};
 
+pub use complete::{Completion, complete_sequence};
+pub use control::{SearchControl, SearchProgress};
 pub use result::{SearchOutcome, SearchStats};
 
 /// Minimize placements plus forced passes from the standard initial position.
