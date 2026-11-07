@@ -1,6 +1,7 @@
 .app-shell { min-height: 100vh; }
 .workspace { width: 100%; margin: 0 auto; padding: 31px 38px 28px; max-width: 1580px; }
-.page-header { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.app-name { font-size: 25px; font-weight: 900; letter-spacing: -.5px; line-height: 1.5; white-space: nowrap; }
 .header-actions { display: flex; align-items: center; gap: 17px; }
 .workbench { display: grid; grid-template-columns: minmax(0, 1fr) 286px; align-items: start; gap: 23px; }
 .editor-column { min-width: 0; }

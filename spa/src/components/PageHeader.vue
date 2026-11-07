@@ -5,6 +5,7 @@ const { download } = useWorkspace()
 </script>
 <template>
   <header class="page-header">
+    <h1 class="app-name">Re:versi</h1>
     <div class="header-actions">
       <details class="help-popover">
         <summary>
