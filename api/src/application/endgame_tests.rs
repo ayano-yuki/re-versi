@@ -39,3 +39,35 @@ fn islands_cannot_end_with_white_and_initial_centers_are_never_placements() {
         assert_eq!(endgame.last_squares(color) & center, 0);
     }
 }
+
+#[test]
+fn checkerboard_has_three_disc_runs_but_no_possible_last_placement() {
+    let board =
+        Board::from_json(include_str!("../../examples/unreachable_checkerboard.json")).unwrap();
+    let endgame = Endgame::from_board(&board);
+    for player in [Player::Black, Player::White] {
+        assert_eq!(endgame.last_squares(player), 0);
+    }
+}
+
+#[test]
+fn last_placement_proofs_preserve_complete_eight_by_eight_histories() {
+    let mut random = 91_u64;
+    for _ in 0..32 {
+        let mut state = GameState::initial(8).unwrap();
+        loop {
+            let legal = state.legal_actions();
+            if legal.is_empty() {
+                break;
+            }
+            random = random.wrapping_mul(6364136223846793005).wrapping_add(1);
+            let action = legal[(random >> 32) as usize % legal.len()];
+            state = state.apply(action).unwrap();
+            if let Action::Place { row, col } = action {
+                let mover = state.board().cell(row, col).flatten().unwrap();
+                let endgame = Endgame::from_board(state.board());
+                assert_ne!(endgame.last_squares(mover) & (1 << (row * 8 + col)), 0);
+            }
+        }
+    }
+}

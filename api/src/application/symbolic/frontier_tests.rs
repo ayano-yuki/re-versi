@@ -106,7 +106,11 @@ fn an_impossible_selected_frontier_does_not_discard_a_reachable_horizon() {
         actions,
     }];
     let mut stats = SearchStats::initial();
-    let actions = super::with_frontier(&target, 10_000, &mut stats, &prefixes).unwrap();
+    let super::Outcome::Found(actions) =
+        super::with_frontier(&target, 10_000, &mut stats, &prefixes)
+    else {
+        panic!("the unrestricted horizon is reachable");
+    };
     assert_eq!(actions.len(), 11);
     assert_eq!(stats.sat_horizons, 2); // Restricted UNSAT, then unrestricted SAT at 11.
     let mut replay = GameState::initial(4).unwrap();

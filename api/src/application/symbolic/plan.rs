@@ -65,6 +65,9 @@ impl Plan {
             moves.push(chosen);
         }
         schedule.constrain(&mut cnf, &states[0], &moves, &selectors, prefixes);
+        if !schedule.profile.is_suffix() {
+            super::reachability::constrain(&mut cnf, &states, schedule.initial, target);
+        }
         Self {
             cnf,
             model: Model::new(moves, selectors, prefixes),

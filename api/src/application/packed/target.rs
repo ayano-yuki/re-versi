@@ -1,4 +1,4 @@
-use super::{geometry::Geometry, position::Position, stability::Stability};
+use super::{geometry::Geometry, position::Position, relaxation::Relaxed, stability::Stability};
 use crate::application::endgame::Endgame;
 
 pub(super) struct Target {
@@ -50,5 +50,33 @@ impl Target {
     pub fn minimum_passes(&self) -> usize {
         let placements = self.occupied.count_ones() as usize - 4;
         self.endgame.minimum_passes(placements)
+    }
+
+    pub fn can_end(&self, player: crate::domain::Player) -> bool {
+        self.endgame.last_squares(player) != 0
+    }
+
+    pub fn reachable_from(&self, initial: Position, geometry: &Geometry) -> bool {
+        Relaxed::new(initial).can_reach(Relaxed::new(self.position), geometry)
+    }
+
+    pub fn can_finish(
+        &self,
+        position: Position,
+        mut player: crate::domain::Player,
+        turns: usize,
+        geometry: &Geometry,
+    ) -> bool {
+        let goal = Relaxed::new(self.position);
+        let mut possible = Relaxed::new(position);
+        let allowed = self.occupied & !position.occupied();
+        for _ in 0..turns {
+            if possible.contains(goal) {
+                return true;
+            }
+            possible = possible.advance(player, allowed, geometry);
+            player = player.opponent();
+        }
+        possible.contains(goal)
     }
 }

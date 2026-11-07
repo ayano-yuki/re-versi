@@ -1,0 +1,13 @@
+{
+  "N": 8,
+  "board": [
+    "nnnnnnnn",
+    "nnwnnwnn",
+    "nnwwwwnn",
+    "nbwbwwnn",
+    "bnwbbwnn",
+    "wnwbnbwn",
+    "nwwbwnnn",
+    "bbwnnnnn"
+  ]
+}

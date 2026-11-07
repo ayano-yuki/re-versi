@@ -93,3 +93,22 @@ fn symbolic_search_rejects_impossible_first_placements_and_honors_the_budget() {
     assert!(attempt(&target, 1, &mut stats).is_none());
     assert_eq!(stats.sat_horizons, 0);
 }
+
+#[test]
+fn full_unsat_proofs_are_distinct_from_an_exhausted_budget() {
+    let target = Board::parse(4, "nbnnnbwnnbbnnnnn").unwrap();
+    let mut stats = SearchStats::initial();
+    assert!(matches!(
+        super::with_frontier(&target, 1000, &mut stats, &[]),
+        super::Outcome::Unreachable
+    ));
+    assert_eq!(stats.sat_horizons, 1);
+
+    let hard = Board::from_json(include_str!("../../../examples/quadrants.json")).unwrap();
+    let mut stats = SearchStats::initial();
+    assert!(matches!(
+        super::with_frontier(&hard, 1, &mut stats, &[]),
+        super::Outcome::Incomplete
+    ));
+    assert_eq!(stats.sat_horizons, 0);
+}

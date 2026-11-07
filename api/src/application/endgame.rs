@@ -19,7 +19,9 @@ impl Endgame {
     pub fn from_bits(size: usize, black: u64, white: u64) -> Self {
         assert!(size <= 8);
         let mut last = [0, 0];
+        let layout = super::packed::Geometry::new(size);
         for (color, own) in [black, white].into_iter().enumerate() {
+            let opponent = if color == 0 { white } else { black };
             for s in 0..size * size {
                 let (row, col) = (s / size, s % size);
                 if (size / 2 - 1..=size / 2).contains(&row)
@@ -28,6 +30,11 @@ impl Endgame {
                     continue; // The four initial discs cannot be placed again.
                 }
                 if own & (1 << s) == 0 {
+                    continue;
+                }
+                // Every capturable ray must already have been flipped. Leaving
+                // an opponent ray bracketed by this new disc is impossible.
+                if layout.flips(own, opponent, 1 << s) != 0 {
                     continue;
                 }
                 for (dr, dc) in [

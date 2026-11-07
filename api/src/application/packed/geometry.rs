@@ -1,4 +1,4 @@
-pub(super) struct Geometry {
+pub(in crate::application) struct Geometry {
     pub size: usize,
     mask: u64,
     left_column: u64,
@@ -79,5 +79,16 @@ impl Geometry {
 
     pub fn mask(&self) -> u64 {
         self.mask
+    }
+
+    pub fn connected(&self, occupied: u64, seed: u64) -> bool {
+        let mut reached = seed & occupied;
+        loop {
+            let next = (0..8).fold(reached, |bits, d| bits | self.shift(reached, d)) & occupied;
+            if next == reached {
+                return reached == occupied;
+            }
+            reached = next;
+        }
     }
 }

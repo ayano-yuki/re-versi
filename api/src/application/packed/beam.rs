@@ -63,6 +63,19 @@ pub(super) fn with_frontier(
                 {
                     continue;
                 }
+                let remaining = turns - depth - 1;
+                if remaining <= 6
+                    && target.position.black != 0
+                    && target.position.white != 0
+                    && !target.can_finish(
+                        candidate.position,
+                        player.opponent(),
+                        remaining,
+                        geometry,
+                    )
+                {
+                    continue;
+                }
                 if stats.stored_states >= budget {
                     return None;
                 }
