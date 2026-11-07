@@ -5,25 +5,20 @@ fn main() {
     let source = prepare_source(&out);
     fs::write(
         out.join("build.h"),
-        concat!(
-            "#define VERSION \"4.0.4\"\n#define ID \"8af8e56\"\n",
-            "#define COMPILER \"cargo cc\"\n#define BUILD \"pinned source\"\n",
-            "#define DIR \"\"\n",
+        format!(
+            concat!(
+                "#define VERSION \"{}\"\n#define ID \"8af8e56\"\n",
+                "#define COMPILER \"cargo cc\"\n#define BUILD \"pinned source\"\n",
+                "#define DIR \"\"\n",
+            ),
+            include_str!("vendor/kissat/VERSION").trim(),
         ),
     )
     .expect("write native build metadata");
-    let excluded = [
-        "application.c",
-        "handle.c",
-        "main.c",
-        "parse.c",
-        "witness.c",
-    ];
     let mut files: Vec<_> = fs::read_dir(&source)
         .expect("vendored solver source")
         .map(|entry| entry.expect("solver source entry").path())
         .filter(|path| path.extension().is_some_and(|ext| ext == "c"))
-        .filter(|path| !excluded.contains(&path.file_name().unwrap().to_str().unwrap()))
         .collect();
     files.sort();
     let mut build = cc::Build::new();
@@ -48,6 +43,7 @@ fn main() {
         .warnings(false)
         .compile("othello_kissat");
     println!("cargo:rerun-if-changed=vendor/kissat/src");
+    println!("cargo:rerun-if-changed=vendor/kissat/VERSION");
     println!("cargo:rerun-if-changed=src/bridge.c");
     println!("cargo:rerun-if-changed=patches/othello_termination_poll.h");
     println!("cargo:rerun-if-env-changed=CC");
@@ -55,6 +51,9 @@ fn main() {
 
 fn prepare_source(out: &std::path::Path) -> PathBuf {
     let prepared = out.join("kissat");
+    if prepared.exists() {
+        fs::remove_dir_all(&prepared).expect("remove stale native source");
+    }
     fs::create_dir_all(&prepared).expect("native source directory");
     for entry in fs::read_dir("vendor/kissat/src").expect("pinned native source") {
         let entry = entry.expect("native source entry");

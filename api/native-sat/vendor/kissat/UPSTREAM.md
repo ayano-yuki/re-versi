@@ -6,9 +6,15 @@
 - Archive: https://github.com/arminbiere/kissat/archive/refs/tags/rel-4.0.4.tar.gz
 - License: MIT, copied as `LICENSE`
 
-The C and header files in `src/` are unmodified upstream files. Build-generated
-symlinks and artifacts are excluded. The Cargo build compiles the library and
-generates its build metadata separately. Project-owned FFI/counter glue is kept
+The C and header files retained in `src/` are unmodified upstream files. Only
+library translation units and their transitive local headers are retained;
+includes inside platform conditionals are included in this dependency closure.
+The unused command-line files `application.c`, `application.h`, `handle.c`,
+`main.c`, `parse.c`, `parse.h`, `witness.c`, and `witness.h` are omitted.
+Build-generated symlinks and artifacts are excluded. Cargo compiles the library and
+generates its build metadata separately, reading the version from `VERSION`.
+The staging directory is recreated to prevent deleted upstream files from being
+recompiled from a previous build. Project-owned FFI/counter glue is kept
 outside this directory, in `native-sat/src/`.
 
 Build-time adaptation: `build.rs` copies this snapshot to Cargo's `OUT_DIR` and
