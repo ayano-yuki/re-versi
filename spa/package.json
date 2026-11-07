@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node tests/run.mjs",
+    "test": "node --experimental-strip-types --test --test-isolation=none \"tests/*.test.ts\"",
     "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": { "vue": "3.5.44" },

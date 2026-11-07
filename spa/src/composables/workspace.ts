@@ -81,7 +81,6 @@ function createWorkspace() {
     last,
     editable,
     playback,
-    load,
     paintCell,
     changeSize,
     updateJson,

@@ -90,7 +90,6 @@ export function useSolver(hooks: SearchHooks) {
     maxStates,
     mode,
     invalidate,
-    checkConnection,
     search,
     resume,
     cancel,

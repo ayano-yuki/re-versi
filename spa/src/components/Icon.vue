@@ -13,7 +13,6 @@ const paths: Record<string, string> = {
   download: 'M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5',
   reset: 'M3 10a9 9 0 1 1 2 9 M3 3v7h7',
   eraser: 'm14 3 7 7-11 11H5l-4-4z M8 10l7 7 M10 21h12',
-  plus: 'M12 4v16 M4 12h16',
   check: 'm5 12 4 4L19 6',
   warning: 'm12 3 10 18H2z M12 9v5 M12 17v1',
   clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2',
@@ -21,7 +20,6 @@ const paths: Record<string, string> = {
   sparkle: 'm12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z',
   help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3 M12 17v1',
   search: 'M19 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 m-2 5 5 6',
-  square: 'M4 4h16v16H4z M12 7v10 M7 12h10',
 }
 </script>
 <template>
