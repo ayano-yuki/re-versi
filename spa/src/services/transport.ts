@@ -19,7 +19,7 @@ export async function request<T>(
   try {
     response = await fetch(`${apiBase}${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     })
