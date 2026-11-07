@@ -4,8 +4,7 @@
 }
 
 @media (max-width: 1200px) {
-  .sidebar { width: 186px; padding-left: 15px; padding-right: 15px; }
-  .workspace { margin-left: 186px; width: calc(100% - 186px); padding: 28px 24px; }
+  .workspace { padding: 28px 24px; }
   .workbench { grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; }
   .header-actions { gap: 10px; }
   .export-button { font-size: 10px; padding: 9px; }
@@ -17,16 +16,10 @@
   .limit-control { gap: 6px; flex-direction: column; align-items: flex-start; }
   .search-button { font-size: 10px; padding: 12px; }
   .stat-card { padding: 15px 13px; }
-  .workspace-footnote > span:last-child { display: none; }
 }
 @media (max-width: 1000px) {
-  .sidebar { width: 172px; padding-left: 13px; padding-right: 13px; }
-  .workspace { margin-left: 172px; width: calc(100% - 172px); padding: 25px; }
+  .workspace { padding: 25px; }
   .workbench { grid-template-columns: minmax(0, 1fr); }
-  .timeline-column { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; }
-  .how-card { margin-top: 0; }
-  .page-header { align-items: flex-start; }
-  .header-actions { flex-direction: column-reverse; align-items: flex-end; padding-top: 34px; }
   .steps-viewport { height: 248px; }
   .empty-steps { min-height: 270px; padding: 30px; }
   .empty-steps strong { margin-top: 24px; }
@@ -34,26 +27,8 @@
   .board-toolbar { padding-left: 23px; padding-right: 23px; gap: 17px; }
 }
 @media (max-width: 720px) {
-  .sidebar { position: static; width: 100%; padding: 17px 20px; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .app-shell { display: block; }
-  .brand { font-size: 29px; margin-left: 0; }
-  .brand-mark { grid-template-columns: 9px 9px; gap: 2px; }
-  .brand-mark i { width: 9px; height: 9px; }
-  .brand-caption, .nav-label, .nav-item, .sidebar-divider, .sidebar-note, .sidebar-version { display: none; }
-  .new-board { margin-left: auto; font-size: 10px; padding: 8px 10px; }
-  .sidebar-bottom { margin: 0; padding: 0; }
-  .connection-button { margin: 0; font-size: 9px; gap: 5px; }
-  .connection-button > svg { display: none; }
-  .sample-link { width: auto; padding: 5px 8px 0 0; gap: 6px; order: 5; margin-top: 7px; font-size: 9px; }
-  .sample-link > svg, .sample-link small { display: none; }
-  .sample-square { width: 23px; height: 23px; font-size: 10px; }
-  .sample-square.small-number { font-size: 7px; }
   .workspace { width: 100%; margin: 0; padding: 26px 16px; }
-  .page-header { flex-direction: column; gap: 18px; margin-bottom: 20px; }
-  .breadcrumb { font-size: 8px; margin-bottom: 16px; }
-  h1 { font-size: 25px; }
-  .page-header p { font-size: 10px; line-height: 1.8; }
-  .header-actions { padding: 0; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
+  .header-actions { justify-content: space-between; width: 100%; }
   .card-heading { padding: 17px; }
   .eyebrow { font-size: 7px; }
   .editor-tabs { padding: 0 17px; gap: 24px; }
@@ -83,10 +58,7 @@
   .stat-card > span { font-size: 8px; gap: 4px; }
   .stat-card > strong { font-size: 21px; }
   .stat-card > strong > small { font-size: 8px; }
-  .timeline-column { grid-template-columns: 1fr; }
-  .how-card { display: none; }
   .empty-steps { padding-top: 35px; }
-  .workspace-footnote { font-size: 8px; line-height: 1.8; }
   .json-editor { padding-left: 17px; padding-right: 17px; }
   .offline-notice { font-size: 10px; line-height: 1.7; flex-wrap: wrap; }
 }

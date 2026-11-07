@@ -6,8 +6,6 @@ import { downloadBoard } from '../services/download.ts'
 import { usePlayback } from './usePlayback.ts'
 import { useSolver } from './useSolver.ts'
 import eight from '../samples/eight.json'
-import four from '../samples/four.json'
-import hundred from '../samples/hundred.json'
 
 function createWorkspace() {
   const target = shallowRef<BoardInput>(eight)
@@ -67,10 +65,6 @@ function createWorkspace() {
       error.value = (caught as Error).message
     }
   }
-  function sample(name: string) {
-    inputMode.value = 'board'
-    load(name === 'four' ? four : name === 'hundred' ? hundred : eight)
-  }
   watch(view, (value) => {
     if (value === 'target') playback.pause()
   })
@@ -91,7 +85,6 @@ function createWorkspace() {
     paintCell,
     changeSize,
     updateJson,
-    sample,
     download: () => downloadBoard(target.value),
     reset: () => load(initialBoard(target.value.N)),
     clear: () => load({ N: target.value.N, board: Array(target.value.N).fill('n'.repeat(target.value.N)) }),

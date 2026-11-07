@@ -13,13 +13,6 @@ h2 { font-size: 13px; font-weight: 600; letter-spacing: .4px; }
 .empty-board-icon i:nth-child(2), .empty-board-icon i:nth-child(3) { background: #fff; border: 1px solid #e2e7db; }
 .orbit-ring { position: absolute; width: 107px; height: 107px; border: 1px dashed #d5dfcc; border-radius: 50%; inset: -18px; }
 .empty-pill { color: #91a17d; font-size: 8px; letter-spacing: 1px; margin-top: 28px; display: flex; align-items: center; gap: 6px; background: #f2f5ec; border-radius: 30px; padding: 7px 11px; }
-.how-card { margin-top: 20px; border: 1px solid #e2e6d9; background: #eef1e6; border-radius: 10px; padding: 23px 21px 19px; }
-.how-card .eyebrow { color: #8a9c77; font-size: 8px; }
-.how-card h3 { font-size: 13px; font-weight: 500; margin-top: 13px; letter-spacing: .3px; }
-.how-card p { font-size: 10px; line-height: 2; color: #819075; margin-top: 9px; }
-.small-legend { display: flex; gap: 16px; font-size: 9px; color: #718365; margin-top: 18px; padding-top: 16px; border-top: 1px solid #dce4cf; }
-.small-legend > span { display: flex; align-items: center; gap: 5px; }
-.small-legend .stone-swatch { width: 11px; height: 11px; }
 .success-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; color: #486f3b; background: #eaf3e2; padding: 4px 7px; border-radius: 4px; }
 .result-summary { padding: 23px 21px 20px; }
 .result-summary strong { font-size: 30px; font-weight: 550; letter-spacing: -.5px; }

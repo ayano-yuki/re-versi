@@ -14,7 +14,6 @@ const lastIndex = computed(() =>
 </script>
 <template>
   <div class="board-stage-heading">
-    <span class="board-size-caption">{{ target.N }} × {{ target.N }} BOARD</span>
     <div v-if="result?.status === 'found'" class="view-switch">
       <button :class="{ selected: view === 'target' }" @click="view = 'target'">目標</button>
       <button :class="{ selected: view === 'replay' }" @click="view = 'replay'">再生</button>

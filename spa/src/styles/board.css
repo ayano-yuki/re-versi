@@ -1,5 +1,4 @@
 .board-stage-heading { display: flex; align-items: center; justify-content: space-between; margin: 4px 27px 10px; min-height: 25px; }
-.board-size-caption { font: 500 8px 'DM Sans', sans-serif; letter-spacing: 1.6px; color: #96a086; }
 .edit-hint { font-size: 9px; color: #a2ac98; }
 .view-switch { display: flex; background: #f1f5e9; padding: 3px; border-radius: 5px; }
 .view-switch button { border: 0; background: none; border-radius: 3px; color: #91a07e; font-size: 9px; padding: 4px 11px; }

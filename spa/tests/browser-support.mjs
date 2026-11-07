@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 export { assert }
@@ -9,7 +10,8 @@ export async function openBrowser() {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('heading', { name: /盤面を、手順へ/ }).waitFor()
+  await page.getByRole('combobox', { name: '盤面サイズ', exact: true }).waitFor()
+  await page.locator('canvas').waitFor()
   return { browser, page, errors }
 }
 export async function solve(page, turns) {
@@ -22,4 +24,8 @@ export async function setJson(page, value) {
   await page
     .getByLabel('盤面JSON', { exact: true })
     .fill(typeof value === 'string' ? value : JSON.stringify(value))
+}
+export async function loadSample(page, name) {
+  const value = JSON.parse(await readFile(new URL(`../src/samples/${name}.json`, import.meta.url), 'utf8'))
+  await setJson(page, value)
 }

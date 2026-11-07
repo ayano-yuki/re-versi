@@ -1,11 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { assert, openBrowser, setJson, solve } from './browser-support.mjs'
+import { assert, loadSample, openBrowser, setJson, solve } from './browser-support.mjs'
 import { checkDenseTargets } from './browser-dense.mjs'
 import { checkSearchJobs } from './browser-jobs.mjs'
 
 const { browser, page, errors } = await openBrowser()
 try {
-  await page.getByRole('button', { name: /API 接続済み/ }).waitFor()
   const blackBefore = await page.locator('.stone-counts b').first().innerText()
   const canvas = page.locator('canvas')
   const bounds = await canvas.boundingBox()
@@ -17,7 +16,7 @@ try {
   assert.equal(await page.locator('.stone-counts b').first().innerText(), blackBefore)
   console.log('PASS: pointer and keyboard board editing')
 
-  await page.getByRole('button', { name: /基本の盤面/ }).click()
+  await loadSample(page, 'eight')
   await solve(page, 6)
   await page.getByRole('button', { name: '次の手', exact: true }).click()
   assert.equal(await page.locator('.step-position b').innerText(), '1')
@@ -41,7 +40,7 @@ try {
   await page.getByRole('button', { name: 'JSONを書き出す', exact: true }).click()
   const file = await download
   assert.equal(JSON.parse(await readFile(await file.path(), 'utf8')).N, 8)
-  await page.getByRole('button', { name: /パスのある盤面/ }).click()
+  await loadSample(page, 'four')
   await solve(page, 11)
   assert.match(await page.locator('.result-summary').innerText(), /パス\s*1\s*回/)
   assert.ok(await page.locator('.step-row').filter({ hasText: 'パス' }).count())
@@ -50,7 +49,7 @@ try {
   await checkSearchJobs(page)
   await checkDenseTargets(page)
 
-  await page.getByRole('button', { name: /大きな盤面/ }).click()
+  await loadSample(page, 'hundred')
   await solve(page, 12)
   await page.getByRole('button', { name: '最後の手', exact: true }).click()
   assert.match(await canvas.getAttribute('aria-label'), /100×100/)
@@ -79,7 +78,7 @@ try {
   )
   console.log('PASS: real search-budget exhaustion is distinguished from impossibility')
 
-  await page.getByRole('button', { name: /基本の盤面/ }).click()
+  await loadSample(page, 'eight')
   await page.route('**/api/v1/solve', (route) => route.abort())
   await page.getByRole('button', { name: '最短手順を探索', exact: true }).click()
   await page.getByRole('alert').waitFor()

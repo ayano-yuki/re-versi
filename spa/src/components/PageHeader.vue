@@ -5,18 +5,6 @@ const { download } = useWorkspace()
 </script>
 <template>
   <header class="page-header">
-    <div>
-      <div class="breadcrumb">
-        WORKSPACE
-        <span>/</span>
-        BOARD REPLAY
-      </div>
-      <h1>
-        盤面を、手順へ
-        <span>。</span>
-      </h1>
-      <p>目標の盤面をつくって、そこに至る最短の手順をたどる。</p>
-    </div>
     <div class="header-actions">
       <details class="help-popover">
         <summary>

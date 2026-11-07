@@ -20,7 +20,6 @@ function select(step: number) {
         <Icon name="check" :size="12" />
         最短
       </span>
-      <span v-else class="eyebrow">02 / REPLAY</span>
     </div>
     <template v-if="result?.status === 'found'">
       <div class="result-summary">
@@ -77,19 +76,4 @@ function select(step: number) {
       </span>
     </div>
   </section>
-  <div class="how-card">
-    <span class="eyebrow">A LITTLE GUIDE</span>
-    <h3>一手ずつ、確かめよう。</h3>
-    <p>再生ボタンで自動再生。スライダーや手順リストから、好きな場面へ移動できます。</p>
-    <div class="small-legend">
-      <span>
-        <i class="stone-swatch black" />
-        黒から開始
-      </span>
-      <span>
-        <Icon name="reset" :size="13" />
-        パスも1手
-      </span>
-    </div>
-  </div>
 </template>

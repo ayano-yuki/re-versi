@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { provideWorkspace } from './composables/workspace.ts'
-import Sidebar from './components/Sidebar.vue'
 import PageHeader from './components/PageHeader.vue'
 import BoardToolbar from './components/BoardToolbar.vue'
 import JsonEditor from './components/JsonEditor.vue'
@@ -14,7 +13,6 @@ const { inputMode, connection } = provideWorkspace()
 </script>
 <template>
   <div class="app-shell">
-    <Sidebar />
     <main class="workspace">
       <PageHeader />
       <div v-if="connection === 'offline'" class="offline-notice" role="status">
@@ -33,11 +31,6 @@ const { inputMode, connection } = provideWorkspace()
             <SearchBar />
           </section>
           <StatsCards />
-          <p class="workspace-footnote">
-            <span class="tiny-dot" />
-            4 × 4 から 100 × 100 まで。最短手順を、ひとつずつ。
-            <span>MADE FOR CURIOUS MINDS.</span>
-          </p>
         </div>
         <aside class="timeline-column"><StepPanel /></aside>
       </div>

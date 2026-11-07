@@ -5,13 +5,6 @@ const { target, brush, inputMode, busy, changeSize, reset, clear } = useWorkspac
 const sizes = Array.from({ length: 49 }, (_, index) => 4 + index * 2)
 </script>
 <template>
-  <div class="card-heading">
-    <div class="section-title">
-      <Icon name="grid" :size="17" />
-      <h2>目標の盤面</h2>
-    </div>
-    <span class="eyebrow">01 / BOARD EDITOR</span>
-  </div>
   <div class="editor-tabs" role="tablist" aria-label="入力方法">
     <button
       role="tab"
