@@ -3,7 +3,7 @@ use serde::Serialize;
 use super::steps::Step;
 use crate::{Board, SearchStats};
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(super) struct SolveResponse {
     pub status: &'static str,
     #[serde(rename = "N")]
@@ -14,14 +14,14 @@ pub(super) struct SolveResponse {
     pub stats: Stats,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(super) struct Counts {
     pub turns: usize,
     pub placements: usize,
     pub passes: usize,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(super) struct Stats {
     pub expanded_states: usize,
     pub stored_states: usize,
@@ -30,6 +30,7 @@ pub(super) struct Stats {
     pub sat_decisions: usize,
     pub sat_horizons: usize,
     pub elapsed_ms: f64,
+    pub cache_hit: bool,
 }
 
 impl Stats {
@@ -42,6 +43,7 @@ impl Stats {
             sat_decisions: stats.sat_decisions,
             sat_horizons: stats.sat_horizons,
             elapsed_ms,
+            cache_hit: false,
         }
     }
 }

@@ -9,12 +9,8 @@ pub(super) struct SolveRequest {
     #[serde(rename = "N")]
     pub size: usize,
     pub board: Vec<String>,
-    #[serde(default = "default_states")]
-    pub max_states: usize,
-}
-
-fn default_states() -> usize {
-    100_000
+    #[serde(default)]
+    pub max_states: Option<usize>,
 }
 
 impl SolveRequest {
@@ -24,7 +20,10 @@ impl SolveRequest {
                 "Nは4〜{MAX_SIZE}の偶数にしてください"
             )));
         }
-        if self.max_states == 0 || self.max_states > MAX_STATES {
+        if self
+            .max_states
+            .is_some_and(|limit| limit == 0 || limit > MAX_STATES)
+        {
             return Err(ApiError::invalid(format!(
                 "max_statesは1〜{MAX_STATES}で指定してください"
             )));
@@ -43,5 +42,10 @@ impl SolveRequest {
         }
         Board::parse(self.size, &self.board.concat())
             .map_err(|error| ApiError::invalid(error.to_string()))
+    }
+
+    pub fn bounded_limit(&self) -> Option<usize> {
+        self.max_states
+            .or_else(|| (self.size > 8).then_some(100_000))
     }
 }

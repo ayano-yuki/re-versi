@@ -5,6 +5,7 @@ use axum::{
 };
 use serde_json::json;
 
+#[derive(Clone)]
 pub struct ApiError {
     status: StatusCode,
     code: &'static str,
@@ -22,6 +23,10 @@ impl ApiError {
 
     pub(super) fn invalid(message: impl Into<String>) -> Self {
         Self::new(400, "invalid_request", message)
+    }
+
+    pub(super) fn message(&self) -> &str {
+        &self.message
     }
 }
 

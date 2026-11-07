@@ -3,14 +3,14 @@ use serde::Serialize;
 use super::ApiError;
 use crate::{Action, GameState, Player};
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(super) struct Step {
     player: &'static str,
     #[serde(flatten)]
     action: StepAction,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum StepAction {
     Place {

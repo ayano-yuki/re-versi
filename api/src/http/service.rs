@@ -5,13 +5,32 @@ use super::{
     response::{Counts, SolveResponse, Stats, rows},
     steps,
 };
-use crate::{Action, Board, SearchOutcome, shortest_sequence};
+use crate::{
+    Action, Board, Completion, SearchControl, SearchOutcome, complete_sequence, shortest_sequence,
+};
 
 pub(super) fn solve(target: Board, max_states: usize) -> Result<SolveResponse, ApiError> {
     let start = Instant::now();
     let outcome = shortest_sequence(&target, max_states)
         .map_err(|error| ApiError::invalid(error.to_string()))?;
-    let elapsed = start.elapsed().as_secs_f64() * 1000.0;
+    render(target, outcome, start.elapsed().as_secs_f64() * 1000.0)
+}
+
+pub(super) fn complete(
+    target: Board,
+    control: &SearchControl,
+) -> Result<Option<SolveResponse>, ApiError> {
+    let start = Instant::now();
+    let outcome =
+        match complete_sequence(&target, control).map_err(|e| ApiError::invalid(e.to_string()))? {
+            Completion::Found { actions, stats } => SearchOutcome::Found { actions, stats },
+            Completion::Unreachable { stats } => SearchOutcome::Unreachable { stats },
+            Completion::Cancelled { .. } => return Ok(None),
+        };
+    render(target, outcome, start.elapsed().as_secs_f64() * 1000.0).map(Some)
+}
+
+fn render(target: Board, outcome: SearchOutcome, elapsed: f64) -> Result<SolveResponse, ApiError> {
     let (status, actions, stats) = match outcome {
         SearchOutcome::Found { actions, stats } => ("found", Some(actions), stats),
         SearchOutcome::Unreachable { stats } => ("unreachable", None, stats),
