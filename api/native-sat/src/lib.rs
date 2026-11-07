@@ -1,5 +1,7 @@
 mod ffi;
+mod monitored;
 use ffi::*;
+pub use monitored::{Limits, Progress};
 use std::{
     ffi::{c_int, c_void},
     ptr::NonNull,
@@ -120,5 +122,7 @@ impl Drop for Solver {
     }
 }
 
+#[cfg(test)]
+mod monitored_tests;
 #[cfg(test)]
 mod tests;

@@ -21,4 +21,5 @@ unsafe extern "C" {
     );
     pub(super) fn othello_sat_conflicts(solver: *mut c_void) -> u64;
     pub(super) fn othello_sat_decisions(solver: *mut c_void) -> u64;
+    pub(super) fn othello_sat_bytes(solver: *mut c_void) -> u64;
 }

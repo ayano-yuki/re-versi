@@ -8,3 +8,7 @@ uint64_t othello_sat_conflicts(kissat *solver) {
 uint64_t othello_sat_decisions(kissat *solver) {
   return solver->statistics.decisions;
 }
+
+uint64_t othello_sat_bytes(kissat *solver) {
+  return solver->statistics.allocated_current;
+}
