@@ -1,54 +1,58 @@
-# Vue SPA
+# Re:versi — フロントエンド
 
-Vue 3・TypeScript・Viteで作成した、盤面入力と手順再生のSPAです。API・SPAは同じGitリポジトリ内にあり、HTTPのJSON契約で連携します。
+Re:versiの盤面入力・探索操作・棋譜再生を担うVue 3 / TypeScriptの画面です。最短手順は同じアプリのRust APIが計算し、画面はJSON契約に従って表示します。
 
-ルートで`npm ci`を実行した後:
+[アプリの起動・共通設定](../README.md) · [API仕様](../api/README.md) · [全体設計](../docs/ARCHITECTURE.md)
+
+このページのコマンドも、リポジトリのルートで実行します。
+
+## 画面の開発
+
+依存関係の導入は[アプリの起動手順](../README.md#はじめる)に従います。画面だけ起動する場合は`npm run dev:spa`を使います。開発中と`vite preview`の`/api`は8080番のAPIへ転送します。
 
 ```sh
-npm run dev:spa
 npm test
 npm run build
 ```
 
-開発中の`/api`は`http://127.0.0.1:8080`へプロキシします。`vite preview`にも同じプロキシを設定しています。本番は`VITE_API_BASE_URL`を指定してビルドするか、Webサーバーで`/api`をRust APIへ転送してください。
+`npm test`はNode.js標準のテストランナーで入力検証と再生の差分・巻き戻しを、`npm run build`はVueの型と本番ビルドを確認します。APIと画面を起動した状態の`npm run test:e2e`では、アプリ全体の操作をPlaywrightで検証します。
 
-## 責務
+本番の出力先は`spa/dist/`です。配信・CORS・`VITE_API_BASE_URL`は[共通設定](../README.md#配信と設定)にまとめています。
 
-| ディレクトリ | 責務 |
+## 状態と責務
+
+| 場所 | 担当 |
 | --- | --- |
-| `src/domain/board.ts` | 盤面の入力検証、正規化、編集、座標、石数 |
-| `src/domain/replay.ts` | 着手差分の適用・取り消しとシーク |
-| `src/domain/draw.ts` | Canvas描画とポインター座標変換 |
-| `src/services/` | HTTP通信とJSONダウンロード |
-| `src/composables/workspace.ts` | 編集・探索・再生の状態の連携と提供 |
-| `src/composables/useSolver.ts` | API接続状態、探索リクエスト、上限・結果・エラー・実行中状態 |
-| `src/composables/useSearchJob.ts` | 非同期ジョブの取得、進捗、キャンセル、再接続 |
-| `src/composables/usePlayback.ts` | 再生タイマー、速度、再生位置 |
-| `src/components/` | サイドバー、盤面、入力、手順リスト、再生操作、統計 |
-| `src/styles/` | 共通、レイアウト、各パネル、盤面、操作、レスポンシブ表示 |
+| `src/domain/` | JSON入力、盤面の編集、描画、再生差分の適用・取り消し |
+| `src/services/transport.ts` | 共通HTTP通信とエラー変換。JSON本文のある通信だけContent-Typeを付与 |
+| `src/services/api.ts` / `jobs.ts` | APIの稼働確認、同期探索、ジョブの開始・取得・キャンセル |
+| `src/services/pendingSearch.ts` | 同じタブで再接続するための探索ID・入力の保持 |
+| `src/composables/workspace.ts` | 入力・探索・再生状態の連携 |
+| `src/composables/useSolver.ts` | 探索方法、接続状態、結果・エラー |
+| `src/composables/useSearchJob.ts` | ジョブのポーリング、キャンセル、再接続 |
+| `src/composables/usePlayback.ts` | 再生速度・位置・タイマー |
+| `src/components/` / `src/styles/` | 操作部品と表示 |
 
-`BoardCanvas`は盤面と操作をprops／emitで受け渡します。表示コンポーネントはワークスペースをinjectし、ドメイン処理を直接実装しません。
+表示コンポーネントはワークスペースをinjectし、ルールや探索を重複実装しません。盤面を変更すると古い再生結果を破棄し、探索中は入力を無効にします。
 
-`workspace`は入力の読み取り、探索開始時の再生停止、結果を受けた表示切り替えを`useSolver`に渡します。`useSolver`はHTTP呼び出しと探索状態を管理し、盤面の編集や再生手順を直接操作しません。
+## 大きい盤面と継続探索
 
-## 大きい盤面
+盤面はCanvasで描画し、10,000個のDOM要素を生成しません。再生は1枚の`Uint8Array`へ差分を適用するため、全手順分の盤面コピーを持ちません。長い手順リストは表示範囲の周辺だけをDOMに展開します。
 
-盤面を10,000個のDOM要素には展開せず、Canvasで描画します。再生は1枚の`Uint8Array`を差分更新し、各手の盤面スナップショットを作りません。
+全サイズで「完了まで継続」と「探索量を指定」を選べます。継続探索はAPIのジョブとして実行し、進捗・経過時間・キャンセルを表示します。`sessionStorage`には探索IDと入力を保存し、再読み込み後に同じ計算へ再接続します。ジョブの保持・失効は[API仕様](../api/README.md#保持同時実行エラー)に従います。
 
-手順一覧は表示範囲と周辺だけをDOMに展開します。表示倍率を上げると、盤面の領域内でスクロールできます。
+入力例はアプリ共通の[examples/](../examples/)を使います。ブラウザーテストも同じファイルを読み、画面側にサンプルの複製を持ちません。
 
-目標盤面を変更すると前の探索結果と再生状態を破棄します。探索中は入力を無効化し、結果と目標が食い違うことを防ぎます。
+## 同梱フォント
 
-全サイズで探索方法を選べます。「完了まで継続」は探索量・時間の上限なしで最短解を確定するまで続きます。大きい盤面では非常に長くかかる場合があるため、進捗・経過時間の表示とキャンセルに対応します。「探索量を指定」も選べます。同じタブの再読み込みでは`sessionStorage`にある探索IDと入力から状況を再取得します。接続が切れた場合も「探索状況を再取得」で確認できます。APIプロセスを再起動した場合は新しい探索が必要です。
+Noto Sans JPをWOFF2で同梱し、外部のフォント配信サービスへ接続しません。[SIL Open Font License](public/fonts/OFL.txt)を同じフォルダーに保持します。文字のサブセット化はせず、全17,936グリフを残しています。
 
-## 検証
+TTFからの変換にはFontTools 4.68.0 / Brotli 1.2.1を使用しました。再生成する場合は、用意した原本のパスを指定します。変換ツールは通常の起動・ビルドには不要です。
 
-`npm test`は入力検証と再生の差分・巻き戻しを検証します。`npm run build`はVueの型チェックと本番ビルドです。
+```sh
+uv run --no-project --with fonttools==4.68.0 --with brotli==1.2.1 \
+  python -m fontTools.ttLib.woff2 compress /path/to/noto-sans-jp.ttf \
+  -o spa/public/fonts/noto-sans-jp.woff2
+```
 
-APIとSPAを起動した状態で`npm run test:e2e`を実行すると、Playwrightで編集、探索、再生、パス、JSON出力、大きい盤面、エラー表示、モバイルを確認します。
-
-## フォント
-
-`public/fonts/`にNoto Sans JPとSIL Open Font Licenseを同梱しています。日本語の表示に外部のフォント配信サービスは使いません。
-
-API契約は[../api/README.md](../api/README.md)を参照してください。
+変換方法は[FontTools公式のWOFF2説明](https://fonttools.readthedocs.io/en/latest/ttLib/woff2.html)を参照してください。配信サイズと検証内容は[計測資料](../docs/BENCHMARKS.md)に記載しています。

@@ -1,43 +1,71 @@
-# Rust API
+# Re:versi — API
 
-このフォルダーはルートのCargoワークスペースに属します。探索ライブラリと既存CLIを保持し、AxumのHTTPアダプターを追加しています。
+Re:versiの盤面探索を担うバックエンドです。画面と同じJSON形式で入力を受け、最短手順と反転差分を返します。このページはHTTP契約とAPI側の開発案内です。
 
-リポジトリのルートから:
+[アプリの起動・共通設定](../README.md) · [画面の開発](../spa/README.md) · [全体設計](../docs/ARCHITECTURE.md)
+
+コマンドはリポジトリのルートで実行します。APIだけ起動する場合は`npm run dev:api`を使います。
+
+## 入力
+
+JSON本文は64KiBまで、`Content-Type: application/json`を指定します。
+
+| フィールド | 意味 |
+| --- | --- |
+| `N` | 4〜100の偶数 |
+| `board` | N行・各N文字。`n`＝空き、`b`＝黒、`w`＝白。`.`・`B`・`W`も受け付ける |
+| `max_states` | 同期探索でのみ指定可能。1〜500,000の作業量上限 |
+
+入力例はアプリ共通の[examples/](../examples/)を参照してください。
+
+## 非同期探索
+
+画面はこのAPIで探索を開始し、進捗を取得します。全サイズで、最短解または到達不可能が確定するまで継続します。
+
+| メソッド・パス | 動作 |
+| --- | --- |
+| `POST /api/v1/searches` | `N`と`board`で開始。受付時は202、すでに完了していれば200 |
+| `GET /api/v1/searches/{id}` | 状態、進捗、完了結果を取得 |
+| `DELETE /api/v1/searches/{id}` | 協調的キャンセルを依頼。202を返す |
 
 ```sh
-npm run dev:api
+curl -H 'Content-Type: application/json' \
+  --data-binary @examples/four.json http://127.0.0.1:8080/api/v1/searches
 ```
 
-通常のRust環境では`cargo run --release --bin othello-api`でも起動できます。開発スクリプトは、必要な場合に利用可能なNixのCリンカーを検出します。SATエンジンの静的リンクにはC99コンパイラーとアーカイバーも必要です。make・CMake・libclangは不要です。ソース変更後は起動済みのAPIを再起動してください。
+返された`id`を使って取得・キャンセルします。
 
-## GET /api/health
-
-```json
-{
-  "status": "ok",
-  "service": "othello-api",
-  "version": "0.1.0",
-  "limits": { "max_board_size": 100, "max_states": 500000, "complete_max_board_size": 100 }
-}
+```sh
+curl http://127.0.0.1:8080/api/v1/searches/探索ID
+curl -X DELETE http://127.0.0.1:8080/api/v1/searches/探索ID
 ```
 
-## POST /api/v1/solve
+| ジョブ応答 | 内容 |
+| --- | --- |
+| `id` | 起動ごとの接頭辞を含む識別子 |
+| `status` | `queued` / `running` / `completed` / `cancelled` / `failed` |
+| `reused` | 進行中のジョブ、または確定結果の再利用 |
+| `progress` | `phase`、`horizon`、`stats`。経過時間と作業量を含む |
+| `result` | 完了時は下記の探索結果。未完了・キャンセル時は`null` |
+| `error` | 処理失敗時の説明。それ以外は`null` |
 
-`Content-Type: application/json`を指定します。本文の上限は64KiBです。
+同じ盤面の継続探索は同じジョブを共有します。共有中のジョブをキャンセルすると、その計算を待つすべての利用者に反映されます。実行中のキャンセルはソルバーが停止してから`cancelled`になります。HTTP接続の切断だけでは計算を止めません。
 
-```json
-{
-  "N": 4,
-  "board": ["nbnn", "nbbn", "nbwn", "nnnn"],
-  "max_states": 100000
-}
+## 同期探索
+
+`POST /api/v1/solve`は探索結果を待って返します。
+
+```sh
+curl -H 'Content-Type: application/json' \
+  --data '{"N":4,"board":["nbnn","nbbn","nbwn","nnnn"],"max_states":100000}' \
+  http://127.0.0.1:8080/api/v1/solve
 ```
 
-- `N`: 4〜100の偶数。
-- `board`: N行、それぞれN文字。`n`は空き、`b`は黒、`w`は白。`.`・`B`・`W`も受け付けます。
-- `max_states`: 指定時は1〜500000。**盤面登録数＋SAT競合数**の上限です。省略・`null`の場合、8×8以下は完了まで継続し、10×10以上は100000回で打ち切ります。全サイズの完了探索には`POST /api/v1/searches`を使ってください。
+`max_states`を省略・`null`にすると、8×8以下では完了まで継続し、10×10以上では100,000回を上限とします。全サイズで進捗・キャンセルを使う場合は非同期APIを利用してください。
 
-成功時:
+## 共通の探索結果
+
+非同期の`result`と同期の応答本文は同じ形式です。
 
 ```json
 {
@@ -50,73 +78,45 @@ npm run dev:api
   "counts": { "turns": 1, "placements": 1, "passes": 0 },
   "stats": {
     "expanded_states": 1, "stored_states": 2, "work_units": 2,
-    "sat_conflicts": 0, "sat_decisions": 0, "sat_horizons": 0, "elapsed_ms": 0.1,
-    "cache_hit": false
+    "sat_conflicts": 0, "sat_decisions": 0, "sat_horizons": 0,
+    "elapsed_ms": 0.1, "cache_hit": false
   }
 }
 ```
 
-上の統計値は例です。`row`・`col`・`flipped`はすべて**0始まり**です。各`flipped`は`[行, 列]`です。パスは`{"player":"w","kind":"pass"}`となり、盤面を変えません。
+統計値は例です。座標はすべて0始まりで、`flipped`は`[行, 列]`の配列です。パスは`{"player":"w","kind":"pass"}`です。`initial_board`から差分を順に適用して再生し、逆向きに適用して巻き戻します。
 
-`initial_board`に順番に着手・反転を適用すると目標になります。巻き戻す場合は置いたマスを空きに戻し、`flipped`を相手の色に戻します。
-
-業務結果はHTTP 200で返します:
-
-| status | 意味 |
+| `status` | 意味 |
 | --- | --- |
-| `found` | 最短手順を確定。初期盤面なら`steps`は空で`turns`は0 |
-| `unreachable` | 合法な手順が存在しない |
-| `limit_reached` | 探索上限に到達し、到達可能かは未確定 |
+| `found` | 最短手順を確定。初期配置なら0手 |
+| `unreachable` | 合法な手順が存在しないことを確定 |
+| `limit_reached` | 上限付き探索が未完了。到達不可能とは区別する |
 
-未成功時は`steps: []`、`counts: null`です。`elapsed_ms`は探索に要した時間です。`stored_states`は盤面登録数、`sat_conflicts`は制約探索の競合数、`work_units`はその合計です。`sat_decisions`は別の診断値で、SATには残り競合予算の16倍の判断数制限と90秒の期限もあります。期限による未完了も`limit_reached`です。
+未成功時は`steps: []`、`counts: null`です。`work_units`は累計盤面登録数とSAT競合数の合計で、`max_states`と比較します。SAT判断数は別の診断値です。上限付きSATには判断数・時間による制限もあり、未完了は`limit_reached`になります。[探索方式と統計](../docs/SEARCH.md)に詳細をまとめています。
 
-上の制限は`max_states`を指定した場合の動作です。非同期APIの完了探索には、全体の探索量・時間による打ち切りはありません。最短性を確定するため、短い手数の不可能証明を終えてから次へ進みます。
+## 保持・同時実行・エラー
 
-## 完了まで継続する非同期API（全サイズ）
+- CPU計算枠は既定1、`OTHELLO_WORKERS=1〜8`で変更します。計算はブロッキングスレッドで実行し、ヘルスチェックは並行して応答します。
+- 非同期の新規受付は、登録された実行・待機ジョブが合計8件以上なら429です。重複依頼は既存の計算へ接続します。
+- ジョブは128件まで保持します。API再起動や保持件数の超過で失効したIDは404です。
+- 8×8以下の証明済み結果をLRU 128件・JSON換算16MiBまで再利用します。未確定結果はキャッシュしません。
+- `stats.cache_hit=true`の結果は`elapsed_ms=0`で、他のカウンターは元の計算の値です。ジョブの`progress.stats.elapsed_ms`は受付からの経過時間です。
 
-| メソッド・パス | 動作 |
-| --- | --- |
-| `POST /api/v1/searches` | `{ "N": 10, "board": [...] }`などで開始。4〜100の偶数サイズに対応し、202と探索ID、状態、進捗を返す。結果再利用時は200 |
-| `GET /api/v1/searches/{id}` | `queued` / `running` / `completed` / `cancelled` / `failed`と進捗。完了時の`result`は既存の成功応答と同じ形 |
-| `DELETE /api/v1/searches/{id}` | 協調的キャンセル。キャンセルを到達不可能とは扱わない |
-
-同じ盤面の進行中ジョブは共有します。完了後の証明済み結果は、8×8以下について128件・JSON換算16MiBまで再利用し、上限到達の未確定結果は保存しません。`stats.cache_hit: true`では探索時間は0、他の探索カウンターは元の計算の診断値です。大きい盤面は計算に非常に時間がかかる可能性があり、ジョブはキャンセルできます。
-
-非同期ジョブは実行中と待機中を合わせ8件、保持レコードは128件までです。ページを閉じてもサーバー稼働中は継続します。ジョブの進捗はプロセスメモリ上にあり、APIの再起動では失われます。古いIDを別ジョブと取り違えないよう起動ごとにIDの接頭辞を変えます。方式・完了性の根拠・制約は[COMPLETE_SEARCH.md](docs/COMPLETE_SEARCH.md)を参照してください。
-
-`max_states: 500000`で、8×8・60石が全黒の[入力例](examples/black60.json)は最短57手（着手56回・パス1回）、[全白64石](examples/white64.json)は最短60手（パス0回）を返します。探索方式と最短性の根拠は[DENSE_BOARDS.md](docs/DENSE_BOARDS.md)を参照してください。
-
-[黒白4分割の入力例](examples/quadrants.json)も最短60手（パス0回）で解けます。SATを併用するため、単色盤面より時間がかかります。方式・単位の変更・研究資料は[SYMBOLIC_SEARCH.md](docs/SYMBOLIC_SEARCH.md)を参照してください。
-
-[四隅と中央4石が白の入力例](examples/white_islands.json)は、同じ上限500,000で最短61手（パス1回）を返します。途中局面を利用する探索と最短性の根拠・計測は[FRONTIER_SEARCH.md](docs/FRONTIER_SEARCH.md)を参照してください。
-
-## エラー
-
-```json
-{ "error": { "code": "invalid_request", "message": "Nは4〜100の偶数にしてください" } }
-```
+HTTPエラーは`{"error":{"code":"invalid_request","message":"説明"}}`で返します。
 
 | HTTP | 状況 |
 | --- | --- |
-| 400 / 422 | JSONや入力値が不正 |
-| 413 | 本文が64KiBを超える |
-| 415 | Content-Typeが不正 |
-| 429 | 新しい同期計算のCPU枠、または非同期ジョブの待機枠がない |
-| 409 | 共有して待っていた継続探索がキャンセルされた |
-| 404 / 405 | パス・HTTPメソッドが不正、または探索IDが失効 |
+| 400 / 422 | JSON・入力値が不正 |
+| 413 / 415 | 本文サイズ超過 / Content-Typeが不正 |
+| 404 / 405 | 未知のパス・失効ID / メソッドが不正 |
+| 409 | 同期で待っていた共有ジョブがキャンセルされた |
+| 429 | CPU枠・待機枠がない |
 | 500 | 内部エラー |
 
-CPU処理はブロッキングスレッドに分離します。既定の計算枠は1、`OTHELLO_WORKERS=1〜8`で同時に計算するジョブ数を変更できます。同じ入力の重複リクエストと証明済みキャッシュは計算枠を追加消費しません。枠のない同期リクエストや待機枠のない新規ジョブは429です。終了時には完了まで継続するジョブをキャンセルします。
+`GET /api/health`は`status: "ok"`と、`limits.max_board_size: 100`、`limits.max_states: 500000`、`limits.complete_max_board_size: 100`を返します。CORSは[共通設定](../README.md#配信と設定)で指定した画面のOriginへ許可します。
 
-待ち受けとCORSはルートREADMEの環境変数で設定します。許可OriginへのCORSヘッダーは返しますが、CORSは認証機能ではありません。
+## バックエンドの開発
 
-## 責務
+`npm run test:api`でルール・最短性・API契約を、`npm run check:api`でClippyを確認します。ソースはドメイン・探索・HTTP・入力・CLIに分け、150行程度を目安とします。[責務と依存関係](../docs/ARCHITECTURE.md)を参照してください。
 
-- `src/domain/`: 盤面とゲームのルール。
-- `src/application/`: 最短探索と探索上限。
-- `src/infrastructure/`: CLI用JSON入力。
-- `src/http/`: HTTPルーティング、入力検証、応答への変換。
-- `src/bin/othello-api.rs`: サーバーの設定と起動。
-- `src/main.rs` / `src/presentation/`: 従来のCLI。
-
-HTTPテストは`tests/http_api.rs`と`tests/http_transport.rs`です。探索本体のテストと独立して、JSON契約、差分、上限、CORS、同時実行、本文サイズを検証します。
+探索本体はRustライブラリとCLIからも利用できます。[CLI・ライブラリの案内](../docs/CLI.md)と、[同梱SATアダプター](native-sat/README.md)に詳細があります。
